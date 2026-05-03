@@ -1,0 +1,1435 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI 企业学习与效能分析引擎</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Noto+Sans+SC:wght@300;400;500;600;700&display=swap');
+        * { font-family: 'Inter', 'Noto Sans SC', sans-serif; }
+        body { background: #f1f5f9; min-height: 100vh; }
+        .card { background: #ffffff; border: 1px solid #e2e8f0; border-radius: 16px; box-shadow: 0 1px 3px rgba(0,0,0,0.06); transition: box-shadow 0.2s ease; }
+        .card:hover { box-shadow: 0 4px 12px rgba(0,0,0,0.08); }
+        .form-input { background: #ffffff; border: 1.5px solid #cbd5e1; border-radius: 10px; padding: 10px 14px; color: #0f172a; font-size: 14px; transition: all 0.2s ease; width: 100%; }
+        .form-input:focus { outline: none; border-color: #3b82f6; box-shadow: 0 0 0 3px rgba(59,130,246,0.12); }
+        .form-input::placeholder { color: #94a3b8; }
+        .form-select { background: #ffffff; border: 1.5px solid #cbd5e1; border-radius: 10px; padding: 10px 14px; color: #0f172a; font-size: 14px; transition: all 0.2s ease; width: 100%; -webkit-appearance: none; -moz-appearance: none; appearance: none; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' fill='%23475569' viewBox='0 0 16 16'%3E%3Cpath d='M7.247 11.14L2.451 5.658C1.885 5.013 2.345 4 3.204 4h9.592a1 1 0 0 1 .753 1.659l-4.796 5.48a1 1 0 0 1-1.506 0z'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 12px center; padding-right: 32px; }
+        .form-select:focus { outline: none; border-color: #3b82f6; box-shadow: 0 0 0 3px rgba(59,130,246,0.12); }
+        .form-label { display: block; font-size: 13px; font-weight: 600; color: #334155; margin-bottom: 6px; }
+        .form-hint { font-size: 12px; color: #64748b; margin-top: 4px; }
+        .primary-btn { background: linear-gradient(135deg, #1d4ed8 0%, #7c3aed 100%); color: #ffffff; font-weight: 600; border-radius: 12px; padding: 14px 24px; font-size: 16px; transition: all 0.2s ease; border: none; cursor: pointer; width: 100%; }
+        .primary-btn:hover { transform: translateY(-1px); box-shadow: 0 6px 20px rgba(29,78,216,0.35); }
+        .primary-btn:disabled { opacity: 0.6; cursor: not-allowed; transform: none; box-shadow: none; }
+        .category-tab { padding: 10px 20px; border-radius: 10px; font-size: 14px; font-weight: 500; color: #64748b; cursor: pointer; transition: all 0.2s ease; border: 1.5px solid transparent; background: transparent; }
+        .category-tab:hover { color: #1d4ed8; background: #eff6ff; }
+        .category-tab.active { color: #1d4ed8; background: #eff6ff; border-color: #3b82f6; font-weight: 600; }
+        .sub-tab { padding: 7px 16px; border-radius: 8px; font-size: 13px; font-weight: 500; color: #64748b; cursor: pointer; transition: all 0.2s ease; border: none; background: transparent; }
+        .sub-tab:hover { color: #1d4ed8; }
+        .sub-tab.active { color: #ffffff; background: #3b82f6; font-weight: 600; }
+        .swot-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+        @media (max-width: 640px) { .swot-grid { grid-template-columns: 1fr; } }
+        .swot-card { border-radius: 10px; padding: 12px; border: 1.5px solid; }
+        .swot-card.strengths { border-color: #86efac; background: #f0fdf4; }
+        .swot-card.weaknesses { border-color: #fca5a5; background: #fef2f2; }
+        .swot-card.opportunities { border-color: #93c5fd; background: #eff6ff; }
+        .swot-card.threats { border-color: #fcd34d; background: #fffbeb; }
+        .swot-card .swot-label { font-size: 12px; font-weight: 700; margin-bottom: 6px; display: flex; align-items: center; gap: 6px; }
+        .swot-card.strengths .swot-label { color: #15803d; }
+        .swot-card.weaknesses .swot-label { color: #b91c1c; }
+        .swot-card.opportunities .swot-label { color: #1d4ed8; }
+        .swot-card.threats .swot-label { color: #b45309; }
+        .swot-card textarea { width: 100%; border: 1px solid #e2e8f0; border-radius: 8px; padding: 8px 10px; font-size: 13px; color: #1f2937; resize: none; background: #ffffff; }
+        .swot-card textarea:focus { outline: none; border-color: #3b82f6; box-shadow: 0 0 0 2px rgba(59,130,246,0.1); }
+        .swot-card textarea::placeholder { color: #94a3b8; }
+        .report-content { line-height: 1.9; }
+        .report-content h1 { font-size: 22px; font-weight: 700; color: #0f172a; margin-top: 24px; margin-bottom: 12px; padding-bottom: 8px; border-bottom: 2px solid #1d4ed8; }
+        .report-content h2 { font-size: 18px; font-weight: 700; color: #1e40af; margin-top: 20px; margin-bottom: 10px; padding-bottom: 6px; border-bottom: 1px solid #bfdbfe; }
+        .report-content h3 { font-size: 15px; font-weight: 600; color: #334155; margin-top: 16px; margin-bottom: 8px; }
+        .report-content p { margin-bottom: 12px; color: #1f2937; font-size: 14px; }
+        .report-content ul, .report-content ol { margin-left: 20px; margin-bottom: 12px; }
+        .report-content li { margin-bottom: 6px; color: #1f2937; font-size: 14px; }
+        .report-content strong { color: #1e40af; font-weight: 600; }
+        .report-content em { color: #6d28d9; font-style: italic; }
+        .spinner { border: 2.5px solid rgba(255,255,255,0.3); border-top: 2.5px solid #ffffff; border-radius: 50%; width: 20px; height: 20px; animation: spin 0.8s linear infinite; }
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+        .fade-in { animation: fadeIn 0.4s ease-out; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+        .scrollbar-thin::-webkit-scrollbar { width: 5px; }
+        .scrollbar-thin::-webkit-scrollbar-track { background: #f1f5f9; border-radius: 3px; }
+        .scrollbar-thin::-webkit-scrollbar-thumb { background: #94a3b8; border-radius: 3px; }
+        .scrollbar-thin::-webkit-scrollbar-thumb:hover { background: #64748b; }
+        .collapse-toggle { cursor: pointer; user-select: none; }
+        .collapse-content { max-height: 0; overflow: hidden; transition: max-height 0.35s ease; }
+        .collapse-content.open { max-height: 1200px; }
+        .badge { display: inline-flex; align-items: center; padding: 2px 8px; border-radius: 6px; font-size: 11px; font-weight: 600; }
+        .badge-blue { background: #dbeafe; color: #1d4ed8; }
+        .badge-green { background: #dcfce7; color: #15803d; }
+        .badge-purple { background: #ede9fe; color: #6d28d9; }
+        .badge-amber { background: #fef3c7; color: #b45309; }
+        .header-gradient { background: linear-gradient(135deg, #1e3a8a 0%, #4c1d95 50%, #1e3a8a 100%); background-size: 200% auto; animation: gradientShift 6s ease infinite; }
+        @keyframes gradientShift { 0% { background-position: 0% center; } 50% { background-position: 100% center; } 100% { background-position: 0% center; } }
+        .field-group { margin-bottom: 16px; }
+        .optional-tag { font-size: 11px; color: #94a3b8; font-weight: 400; margin-left: 4px; }
+        .info-banner { background: #eff6ff; border: 1px solid #bfdbfe; border-radius: 10px; padding: 12px 16px; font-size: 13px; color: #1e40af; display: flex; align-items: flex-start; gap: 10px; }
+        .info-banner i { margin-top: 2px; }
+        .likert-row { display: flex; align-items: center; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid #f1f5f9; }
+        .likert-row:last-child { border-bottom: none; }
+        .likert-label { font-size: 13px; color: #334155; font-weight: 500; flex: 1; min-width: 0; padding-right: 12px; }
+        .likert-options { display: flex; gap: 4px; flex-shrink: 0; }
+        .likert-btn { width: 36px; height: 36px; border-radius: 8px; border: 1.5px solid #cbd5e1; background: #ffffff; color: #64748b; font-size: 12px; font-weight: 600; cursor: pointer; transition: all 0.15s ease; display: flex; align-items: center; justify-content: center; }
+        .likert-btn:hover { border-color: #3b82f6; color: #1d4ed8; background: #eff6ff; }
+        .likert-btn.selected { border-color: #3b82f6; background: #3b82f6; color: #ffffff; }
+        .likert-scale-labels { display: flex; justify-content: space-between; font-size: 10px; color: #94a3b8; margin-top: 2px; padding: 0 0; }
+        .section-divider { border-top: 1px solid #e2e8f0; margin: 16px 0; padding-top: 16px; }
+        .scale-title { font-size: 13px; font-weight: 700; color: #1e40af; margin-bottom: 10px; display: flex; align-items: center; gap: 6px; }
+        .modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.5); z-index: 100; display: flex; align-items: center; justify-content: center; backdrop-filter: blur(4px); }
+        .modal-box { background: #ffffff; border-radius: 20px; padding: 32px; width: 400px; max-width: 90vw; box-shadow: 0 20px 60px rgba(0,0,0,0.2); }
+        .modal-box h2 { font-size: 22px; font-weight: 800; color: #0f172a; margin-bottom: 4px; }
+        .modal-box p { font-size: 13px; color: #64748b; margin-bottom: 20px; }
+        .tab-switch { display: flex; gap: 0; margin-bottom: 20px; background: #f1f5f9; border-radius: 10px; padding: 3px; }
+        .tab-switch button { flex: 1; padding: 8px; border-radius: 8px; font-size: 14px; font-weight: 600; border: none; cursor: pointer; transition: all 0.2s; color: #64748b; background: transparent; }
+        .tab-switch button.active { background: #ffffff; color: #1d4ed8; box-shadow: 0 1px 3px rgba(0,0,0,0.1); }
+        .user-bar { display: flex; align-items: center; gap: 12px; }
+        .user-bar .avatar { width: 32px; height: 32px; border-radius: 50%; background: linear-gradient(135deg, #3b82f6, #8b5cf6); display: flex; align-items: center; justify-content: center; color: #fff; font-size: 13px; font-weight: 700; }
+        .user-bar .info { font-size: 13px; }
+        .user-bar .info .name { font-weight: 600; color: #1e293b; }
+        .user-bar .info .quota { color: #64748b; font-size: 11px; }
+        .quota-dot { display: inline-block; width: 7px; height: 7px; border-radius: 50%; margin-right: 3px; }
+        .quota-dot.free { background: #22c55e; }
+        .quota-dot.low { background: #f59e0b; }
+        .quota-dot.out { background: #ef4444; }
+        .history-item { padding: 10px 12px; border: 1px solid #e2e8f0; border-radius: 10px; margin-bottom: 8px; cursor: pointer; transition: all 0.15s; }
+        .history-item:hover { border-color: #3b82f6; background: #eff6ff; }
+        .history-item .h-cat { font-size: 11px; font-weight: 600; color: #6366f1; text-transform: uppercase; }
+        .history-item .h-summary { font-size: 13px; color: #334155; margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .history-item .h-time { font-size: 11px; color: #94a3b8; margin-top: 2px; }
+    </style>
+</head>
+<body>
+    <div class="max-w-7xl mx-auto p-4 md:p-6">
+        <div class="header-gradient rounded-2xl p-6 md:p-8 mb-6 text-white">
+            <div class="flex justify-between items-start mb-4">
+                <div></div>
+                <div class="flex items-center gap-3">
+                    <i class="fas fa-globe text-blue-200"></i>
+                    <select id="langSelector" class="bg-white/15 border border-white/25 text-white rounded-lg px-3 py-1.5 text-sm backdrop-blur-sm" style="-webkit-appearance:none;-moz-appearance:none;appearance:none;background-image:url(&quot;data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' fill='white' viewBox='0 0 16 16'%3E%3Cpath d='M7.247 11.14L2.451 5.658C1.885 5.013 2.345 4 3.204 4h9.592a1 1 0 0 1 .753 1.659l-4.796 5.48a1 1 0 0 1-1.506 0z'/%3E%3C/svg%3E&quot;);background-repeat:no-repeat;background-position:right 8px center;padding-right:28px;">
+                        <option value="zh-CN" style="color:#1f2937">中文</option>
+                        <option value="en" style="color:#1f2937">English</option>
+                        <option value="ja" style="color:#1f2937">日本語</option>
+                        <option value="ko" style="color:#1f2937">한국어</option>
+                        <option value="fr" style="color:#1f2937">Français</option>
+                        <option value="es" style="color:#1f2937">Español</option>
+                    </select>
+                    <div id="authArea">
+                        <button type="button" id="loginBtn" class="bg-white/15 border border-white/25 text-white rounded-lg px-4 py-1.5 text-sm font-semibold backdrop-blur-sm hover:bg-white/25 transition-colors" onclick="showLoginModal()">
+                            <i class="fas fa-sign-in-alt mr-1"></i>登录
+                        </button>
+                        <div id="userBar" class="user-bar hidden">
+                            <div class="avatar" id="userAvatar"></div>
+                            <div class="info">
+                                <div class="name" id="userName"></div>
+                                <div class="quota" id="userQuota"></div>
+                            </div>
+                            <button type="button" class="text-white/60 hover:text-white text-xs ml-2" onclick="logout()" title="退出登录"><i class="fas fa-sign-out-alt"></i></button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <h1 class="text-2xl md:text-3xl font-extrabold mb-2">
+                <i class="fas fa-brain mr-2"></i><span data-i18n="pageTitle">AI 企业学习与效能分析引擎</span>
+            </h1>
+            <p class="text-blue-100 text-sm md:text-base" data-i18n="pageSubtitle">
+                基于 SDT 自我决定理论 · COR 资源保存理论 · SWOT 分析模型的智能培训方案生成系统
+            </p>
+            <div class="flex flex-wrap gap-2 mt-4">
+                <span class="badge badge-blue"><i class="fas fa-user mr-1"></i><span data-i18n="badgeIndividual">个人</span></span>
+                <span class="badge badge-green"><i class="fas fa-building mr-1"></i><span data-i18n="badgeDepartment">部门</span></span>
+                <span class="badge badge-purple"><i class="fas fa-users mr-1"></i><span data-i18n="badgeGroup">团体</span></span>
+                <span class="badge badge-amber"><i class="fas fa-chart-pie mr-1"></i>SWOT</span>
+            </div>
+        </div>
+
+        <div class="flex flex-col lg:flex-row gap-6">
+            <div class="lg:w-[48%] w-full">
+                <div class="card p-6">
+                    <div class="flex items-center gap-3 mb-5">
+                        <div class="w-9 h-9 rounded-lg bg-gradient-to-br from-blue-600 to-violet-600 flex items-center justify-center">
+                            <i class="fas fa-sliders-h text-white text-sm"></i>
+                        </div>
+                        <h2 class="text-lg font-bold text-slate-900" data-i18n="configTitle">配置控制台</h2>
+                    </div>
+
+                    <div class="flex gap-2 mb-4 p-1 bg-slate-100 rounded-xl">
+                        <button type="button" class="category-tab active flex-1" data-category="individual" onclick="switchCategory('individual')">
+                            <i class="fas fa-user mr-1"></i><span data-i18n="tabIndividual">个人</span>
+                        </button>
+                        <button type="button" class="category-tab flex-1" data-category="department" onclick="switchCategory('department')">
+                            <i class="fas fa-building mr-1"></i><span data-i18n="tabDepartment">部门</span>
+                        </button>
+                        <button type="button" class="category-tab flex-1" data-category="group" onclick="switchCategory('group')">
+                            <i class="fas fa-users mr-1"></i><span data-i18n="tabGroup">团体</span>
+                        </button>
+                    </div>
+
+                    <div class="flex gap-1 mb-5 p-1 bg-slate-50 rounded-lg">
+                        <button type="button" class="sub-tab active flex-1" data-subtab="basic" onclick="switchSubTab('basic')">
+                            <i class="fas fa-id-card mr-1"></i><span data-i18n="subTabBasic">基本信息</span>
+                        </button>
+                        <button type="button" class="sub-tab flex-1" data-subtab="assessment" onclick="switchSubTab('assessment')">
+                            <i class="fas fa-clipboard-check mr-1"></i><span data-i18n="subTabAssessment">自我评估</span>
+                        </button>
+                    </div>
+
+                    <form id="configForm">
+                        <div id="basicFieldsSection"></div>
+                        <div id="assessmentFieldsSection" style="display:none"></div>
+
+                        <button type="submit" id="generateBtn" class="primary-btn flex items-center justify-center gap-2 mt-4">
+                            <i class="fas fa-magic"></i>
+                            <span id="btnText" data-i18n="btnGenerate">生成个性化培训方案</span>
+                            <div id="btnSpinner" class="spinner hidden"></div>
+                        </button>
+                    </form>
+
+                    <div class="mt-5 pt-4 border-t border-slate-200">
+                        <div class="grid grid-cols-3 gap-3">
+                            <div class="bg-blue-50 rounded-xl p-3 text-center">
+                                <div class="text-blue-700 text-xs font-bold mb-1" data-i18n="sdtTitle">SDT 理论</div>
+                                <div class="text-blue-500 text-[10px] leading-tight break-words" data-i18n="sdtDesc">自主性·胜任力·关联性</div>
+                            </div>
+                            <div class="bg-violet-50 rounded-xl p-3 text-center">
+                                <div class="text-violet-700 text-xs font-bold mb-1" data-i18n="corTitle">COR 理论</div>
+                                <div class="text-violet-500 text-[10px] leading-tight break-words" data-i18n="corDesc">资源投资·损失预防</div>
+                            </div>
+                            <div class="bg-emerald-50 rounded-xl p-3 text-center">
+                                <div class="text-emerald-700 text-xs font-bold mb-1">SWOT</div>
+                                <div class="text-emerald-500 text-[10px] leading-tight break-words" data-i18n="swotDesc">优势·劣势·机会·威胁</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="lg:w-[52%] w-full">
+                <div class="card p-6 h-full">
+                    <div class="flex items-center justify-between mb-5">
+                        <div class="flex items-center gap-3">
+                            <div class="w-9 h-9 rounded-lg bg-gradient-to-br from-emerald-500 to-teal-600 flex items-center justify-center">
+                                <i class="fas fa-chart-line text-white text-sm"></i>
+                            </div>
+                            <h2 class="text-lg font-bold text-slate-900" data-i18n="reportTitle">分析报告</h2>
+                        </div>
+                        <button type="button" id="historyToggle" class="text-sm text-slate-500 hover:text-blue-600 transition-colors hidden" onclick="toggleHistory()">
+                            <i class="fas fa-history mr-1"></i><span data-i18n="historyTitle">历史记录</span>
+                        </button>
+                    </div>
+                    <div id="reportArea" class="h-[520px] md:h-[620px] overflow-y-auto scrollbar-thin">
+                        <div id="placeholder" class="h-full flex flex-col items-center justify-center text-center px-4">
+                            <div class="w-20 h-20 rounded-2xl bg-gradient-to-br from-blue-100 to-violet-100 flex items-center justify-center mb-5">
+                                <i class="fas fa-file-alt text-3xl text-blue-500"></i>
+                            </div>
+                            <h3 class="text-slate-800 text-lg font-bold mb-2" data-i18n="placeholderTitle">等待生成分析报告</h3>
+                            <p class="text-slate-500 text-sm max-w-sm" data-i18n="placeholderDesc">选择分析对象类型，填写相关信息，系统将基于 SDT、COR 与 SWOT 理论生成个性化的 AI 增强培训方案</p>
+                            <div class="mt-6 space-y-2.5 text-left">
+                                <div class="flex items-center text-sm text-slate-600"><i class="fas fa-check-circle text-emerald-500 mr-2.5"></i><span data-i18n="feature1">个性化学习路径设计</span></div>
+                                <div class="flex items-center text-sm text-slate-600"><i class="fas fa-check-circle text-emerald-500 mr-2.5"></i><span data-i18n="feature2">SWOT 深度诊断与实时反馈追踪</span></div>
+                                <div class="flex items-center text-sm text-slate-600"><i class="fas fa-check-circle text-emerald-500 mr-2.5"></i><span data-i18n="feature3">数据驱动的效能与 ROI 预测</span></div>
+                                <div class="flex items-center text-sm text-slate-600"><i class="fas fa-check-circle text-emerald-500 mr-2.5"></i><span data-i18n="feature4">真实案例论证与行业基准对比</span></div>
+                            </div>
+                        </div>
+                        <div id="reportContent" class="report-content hidden"></div>
+                        <div id="followupSection" class="hidden mt-4 pt-4 border-t border-slate-200">
+                            <div class="flex items-center gap-2 mb-2">
+                                <i class="fas fa-comments text-violet-600"></i>
+                                <span class="text-sm font-semibold text-slate-700" data-i18n="followupTitle">追问</span>
+                            </div>
+                            <p class="text-xs text-slate-500 mb-3" data-i18n="followupHint">对报告内容有疑问？输入您的问题，AI 将基于上下文继续为您解答</p>
+                            <div class="flex gap-2">
+                                <input type="text" id="followupInput" class="form-input flex-1" data-i18n-placeholder="followupPlaceholder" placeholder="例如：能否详细说明第二阶段的具体实施步骤？">
+                                <button type="button" id="followupBtnEl" class="px-4 py-2 rounded-xl bg-violet-600 text-white font-semibold text-sm hover:bg-violet-700 transition-colors flex items-center gap-2 whitespace-nowrap" onclick="submitFollowup()">
+                                    <i class="fas fa-paper-plane"></i><span data-i18n="followupBtn">发送</span>
+                                </button>
+                            </div>
+                        </div>
+
+                        <div id="historyPanel" class="hidden">
+                            <div class="flex items-center justify-between mb-3">
+                                <span class="text-sm font-bold text-slate-700"><i class="fas fa-history mr-1 text-blue-600"></i><span data-i18n="historyTitle">历史记录</span></span>
+                                <button type="button" class="text-xs text-slate-400 hover:text-slate-600" onclick="toggleHistory()"><i class="fas fa-times"></i></button>
+                            </div>
+                            <div id="historyList" class="overflow-y-auto" style="max-height:500px"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="text-center mt-6 text-slate-400 text-xs">
+            <p data-i18n="footer">Powered by DeepSeek AI · 数字人文研究作品集</p>
+        </div>
+    </div>
+
+    <div id="toast" class="fixed top-4 right-4 transform translate-x-[120%] transition-transform duration-300 z-50">
+        <div class="bg-white border border-slate-200 rounded-xl px-5 py-3 flex items-center gap-3 shadow-lg">
+            <i id="toastIcon" class="fas fa-info-circle text-lg"></i>
+            <span id="toastMessage" class="text-slate-800 text-sm font-medium"></span>
+        </div>
+    </div>
+
+    <div id="loginModal" class="modal-overlay hidden">
+        <div class="modal-box">
+            <h2 id="modalTitle" data-i18n="authWelcome">欢迎回来</h2>
+            <p id="modalSubtitle" data-i18n="authLoginHint">登录您的账号以使用分析引擎</p>
+            <div class="tab-switch">
+                <button id="tabLogin" class="active" onclick="switchAuthTab('login')" data-i18n="authLogin">登录</button>
+                <button id="tabRegister" onclick="switchAuthTab('register')" data-i18n="authRegister">注册</button>
+            </div>
+            <div class="field-group">
+                <label class="form-label" data-i18n="authEmail">邮箱</label>
+                <input type="email" id="authEmail" class="form-input" data-i18n-placeholder="authEmailPlaceholder" placeholder="请输入邮箱地址">
+            </div>
+            <div id="verifyCodeRow" class="field-group hidden">
+                <label class="form-label" data-i18n="authVerifyCode">验证码</label>
+                <div class="flex gap-2">
+                    <input type="text" id="authVerifyCode" class="form-input" maxlength="6" data-i18n-placeholder="authCodePlaceholder" placeholder="6位验证码">
+                    <button type="button" id="sendCodeBtn" class="px-4 py-2 rounded-xl bg-blue-600 text-white font-semibold text-sm whitespace-nowrap hover:bg-blue-700 transition-colors" onclick="sendVerifyCode()" data-i18n="authSendCode">发送验证码</button>
+                </div>
+            </div>
+            <div class="field-group">
+                <label class="form-label" data-i18n="authPassword">密码</label>
+                <input type="password" id="authPassword" class="form-input" data-i18n-placeholder="authPasswordPlaceholder" placeholder="请输入密码（至少6位）">
+            </div>
+            <div id="confirmPasswordRow" class="field-group hidden">
+                <label class="form-label" data-i18n="authConfirmPassword">确认密码</label>
+                <input type="password" id="authConfirmPassword" class="form-input" data-i18n-placeholder="authConfirmPlaceholder" placeholder="请再次输入密码">
+            </div>
+            <div id="authError" class="text-red-500 text-sm mb-3 hidden"></div>
+            <button type="button" id="authSubmitBtn" class="primary-btn" onclick="submitAuth()" data-i18n="authLogin">登录</button>
+            <button type="button" class="w-full mt-3 text-sm text-slate-400 hover:text-slate-600 transition-colors" onclick="hideLoginModal()" data-i18n="authLater">稍后再说</button>
+        </div>
+    </div>
+
+    <div id="upgradeModal" class="modal-overlay hidden">
+        <div class="modal-box">
+            <h2 data-i18n="upgradeTitle">升级套餐</h2>
+            <p data-i18n="upgradeHint">选择适合您的方案，解锁更多分析次数</p>
+            <div class="space-y-3 mt-4">
+                <div class="p-4 border-2 border-blue-200 rounded-xl bg-blue-50 cursor-pointer hover:border-blue-400 transition-colors" onclick="upgradePlan('credits10')">
+                    <div class="flex justify-between items-center">
+                        <div>
+                            <div class="font-bold text-slate-800" data-i18n="upgradePayPer">按次付费</div>
+                            <div class="text-sm text-slate-500" data-i18n="upgradePayPerDesc">1元 = 10次</div>
+                        </div>
+                        <div class="text-lg font-extrabold text-blue-600">¥1</div>
+                    </div>
+                </div>
+                <div class="p-4 border-2 border-violet-200 rounded-xl bg-violet-50 cursor-pointer hover:border-violet-400 transition-colors" onclick="upgradePlan('monthly')">
+                    <div class="flex justify-between items-center">
+                        <div>
+                            <div class="font-bold text-slate-800" data-i18n="upgradeMonthly">月度会员</div>
+                            <div class="text-sm text-slate-500" data-i18n="upgradeMonthlyDesc">20元/月 无限次</div>
+                        </div>
+                        <div class="text-lg font-extrabold text-violet-600">¥20</div>
+                    </div>
+                </div>
+            </div>
+            <div class="mt-5 pt-4 border-t border-slate-200">
+                <p class="text-sm font-semibold text-slate-700 mb-3" data-i18n="upgradePayHint">请通过以下方式付款后联系管理员开通：</p>
+                <div class="flex gap-3">
+                    <a href="https://qr.alipay.com/E:/P52wete51xI" target="_blank" class="flex-1 p-3 rounded-xl bg-blue-50 border border-blue-200 text-center hover:bg-blue-100 transition-colors">
+                        <i class="fab fa-alipay text-2xl text-blue-600 mb-1"></i>
+                        <div class="text-xs font-semibold text-blue-700" data-i18n="upgradeAlipay">支付宝</div>
+                    </a>
+                    <a href="weixin://wxpay/bizpayurl?pr=PoFPotcz" target="_blank" class="flex-1 p-3 rounded-xl bg-green-50 border border-green-200 text-center hover:bg-green-100 transition-colors">
+                        <i class="fab fa-weixin text-2xl text-green-600 mb-1"></i>
+                        <div class="text-xs font-semibold text-green-700" data-i18n="upgradeWechat">微信支付</div>
+                    </a>
+                </div>
+            </div>
+            <button type="button" class="w-full mt-4 text-sm text-slate-400 hover:text-slate-600 transition-colors" onclick="hideUpgradeModal()" data-i18n="authLater">关闭</button>
+        </div>
+    </div>
+
+    <script>
+    var currentCategory = 'individual';
+    var currentSubTab = 'basic';
+    var currentLang = localStorage.getItem('appLanguage') || 'zh-CN';
+    var likertData = {};
+    var conversationHistory = [];
+    var authToken = localStorage.getItem('authToken') || null;
+    var currentUser = null;
+    var authMode = 'login';
+    var API_BASE = window.location.origin;
+
+    var translations = {
+        'zh-CN': {
+            pageTitle: 'AI 企业学习与效能分析引擎',
+            pageSubtitle: '基于 SDT 自我决定理论 · COR 资源保存理论 · SWOT 分析模型的智能培训方案生成系统',
+            badgeIndividual: '个人', badgeDepartment: '部门', badgeGroup: '团体',
+            configTitle: '配置控制台',
+            tabIndividual: '个人', tabDepartment: '部门', tabGroup: '团体',
+            subTabBasic: '基本信息', subTabAssessment: '自我评估',
+            labelApiKey: 'DeepSeek API Key',
+            apiKeyHint: '您的 API Key 仅在本地使用，不会上传到任何服务器',
+            btnGenerate: '生成个性化培训方案', btnLoading: '正在生成...',
+            sdtTitle: 'SDT 理论', sdtDesc: '自主性·胜任力·关联性',
+            corTitle: 'COR 理论', corDesc: '资源投资·损失预防',
+            swotDesc: '优势·劣势·机会·威胁',
+            reportTitle: '分析报告',
+            placeholderTitle: '等待生成分析报告',
+            placeholderDesc: '选择分析对象类型，填写相关信息，系统将基于 SDT、COR 与 SWOT 理论生成个性化的 AI 增强培训方案',
+            feature1: '个性化学习路径设计', feature2: 'SWOT 深度诊断与实时反馈追踪',
+            feature3: '数据驱动的效能与 ROI 预测', feature4: '真实案例论证与行业基准对比',
+            footer: 'Powered by DeepSeek AI · 数字人文研究作品集',
+            errApiKey: '请输入 DeepSeek API Key', errInvalidKey: 'API Key 无效',
+            errRateLimit: '请求过于频繁，请稍后再试', errApiFail: 'API 请求失败',
+            errFormat: 'API 返回数据格式异常', errNetwork: '生成失败，请检查网络连接',
+            errNoInput: '请至少填写基本信息或自我评估，以便系统进行诊断',
+            successGenerated: '分析报告生成成功！',
+            ind_labelPosition: '岗位/职位', ind_placeholderPosition: '例如：软件工程师、销售代表、产品经理...',
+            ind_labelExperience: '工作经验', ind_expOptions: '1年以下,1-3年,3-5年,5-10年,10年以上',
+            ind_labelBottleneck: '当前表现瓶颈', ind_placeholderBottleneck: '请描述当前面临的工作挑战、技能短板或效率问题（如无法确定可留空，系统将自动分析）',
+            ind_labelGoal: '期望业务目标', ind_placeholderGoal: '例如：提升代码质量、提高客户转化率（如无法确定可留空）',
+            dep_labelDeptName: '部门名称', dep_placeholderDeptName: '例如：技术研发部、市场营销部、人力资源部...',
+            dep_labelIndustry: '所属行业', dep_industryOptions: '互联网/科技,金融/银行,制造业,教育/培训,医疗/健康,零售/消费,能源/环保,政府/公共事业,其他',
+            dep_labelDeptSize: '部门人数', dep_sizeOptions: '1-10人,10-30人,30-50人,50-100人,100人以上',
+            dep_labelExpLevel: '部门整体经验水平', dep_expOptions: '初级为主,中级为主,高级为主,经验水平混合',
+            dep_labelChallenge: '部门面临的主要挑战', dep_placeholderChallenge: '请描述部门当前面临的主要挑战和问题（如无法确定可留空，系统将自动分析）',
+            dep_labelGoal: '期望部门目标', dep_placeholderGoal: '例如：提升团队交付效率、降低人员流失率（如无法确定可留空）',
+            grp_labelGroupType: '团体类型', grp_groupTypeOptions: '新入职员工,中层管理者,高管团队,跨部门项目组,实习生群体,技术转岗人员,应届毕业生,其他',
+            grp_labelGroupSize: '团体人数', grp_placeholderGroupSize: '请输入团体大致人数',
+            grp_labelScope: '团体范围', grp_scopeOptions: '公司级,部门级,项目级,跨部门',
+            grp_labelProfile: '团体共同特征/画像', grp_placeholderProfile: '例如：新员工普遍缺乏业务系统操作经验，对公司流程不熟悉...',
+            grp_labelChallenge: '团体面临的瓶颈', grp_placeholderChallenge: '请描述该团体共同面临的挑战和瓶颈（如无法确定可留空，系统将自动分析）',
+            grp_labelGoal: '期望团体目标', grp_placeholderGoal: '例如：新员工3个月内独立胜任岗位（如无法确定可留空）',
+            labelCurrentStatus: '当前现状描述', placeholderCurrentStatus: '请描述您/您团队当前的工作现状、日常表现和整体状态...',
+            hintCurrentStatus: '详细描述现状有助于系统更准确地分析瓶颈和目标',
+            swotToggle: 'SWOT 补充信息（选填）', optionalTag: '选填',
+            swotHint: '系统将根据您填写的所有信息自动生成 SWOT 分析。如果您有额外的 SWOT 信息想补充，可以在此填写',
+            swotS: 'S - 优势', swotW: 'W - 劣势', swotO: 'O - 机会', swotT: 'T - 威胁',
+            placeholderSwotS: '核心竞争力与优势资源...', placeholderSwotW: '短板、不足和待改进之处...',
+            placeholderSwotO: '外部有利条件和可利用的资源...', placeholderSwotT: '外部风险和潜在挑战...',
+            ind_scale1Title: '胜任力自评量表', ind_scale1Desc: '请根据自身实际情况，对以下各项能力进行自我评估',
+            ind_s1_1: '专业技能掌握程度', ind_s1_2: '学习敏捷性', ind_s1_3: '沟通协作能力', ind_s1_4: '问题解决能力', ind_s1_5: '自我管理能力',
+            ind_scale2Title: '工作投入度量表', ind_scale2Desc: '请评估您当前的工作状态',
+            ind_s2_1: '工作满意度', ind_s2_2: '工作积极性', ind_s2_3: '成就感', ind_s2_4: '成长机会感知',
+            dep_scale1Title: '团队效能评估量表', dep_scale1Desc: '请评估部门当前的整体效能水平',
+            dep_s1_1: '团队协作效率', dep_s1_2: '知识共享文化', dep_s1_3: '决策速度与质量', dep_s1_4: '创新能力', dep_s1_5: '跨部门协调能力',
+            dep_scale2Title: '团队健康度量表', dep_scale2Desc: '请评估部门的整体健康状态',
+            dep_s2_1: '心理安全感', dep_s2_2: '目标一致性', dep_s2_3: '资源充足度', dep_s2_4: '人才保留力',
+            grp_scale1Title: '团体就绪度评估量表', grp_scale1Desc: '请评估该团体的整体就绪水平',
+            grp_s1_1: '技能准备度', grp_s1_2: '文化适应力', grp_s1_3: '角色清晰度', grp_s1_4: '导师/支持可获得性',
+            grp_scale2Title: '团体凝聚力量表', grp_scale2Desc: '请评估该团体的凝聚力水平',
+            grp_s2_1: '共同愿景', grp_s2_2: '互助支持度', grp_s2_3: '沟通有效性', grp_s2_4: '学习意愿',
+            likert1: '很低', likert2: '较低', likert3: '一般', likert4: '较高', likert5: '很高',
+            systemPromptIndividual: '你是一位顶尖的企业培训与人力资源发展专家，精通SDT自我决定理论、COR资源保存理论、SWOT分析模型及多种HR经典理论（如KSAO模型、ADDIE培训设计模型、柯氏四级评估模型等）。\n\n请为该员工设计一套AI增强培训方案。\n\n核心要求：\n1. 你必须首先基于用户提供的所有信息（包括基本信息、现状描述、量表评分和用户补充的SWOT信息）进行系统性的SWOT分析，即SWOT分析由你根据输入信息自动生成，而非仅依赖用户填写\n2. 每个建议必须附带至少一个真实企业案例或经过验证的研究数据作为论证（如：Google氧气项目发现高效管理者的8项关键行为、McKinsey 2023人才趋势报告显示技能重塑投资回报率达2:1、哈佛商业评论研究指出即时反馈使绩效提升39%、ATD报告显示企业培训平均ROI为353%等）\n3. 引用的数据和研究需注明来源机构或刊物\n4. 方案需具有高度可操作性，包含具体的实施步骤、工具推荐、时间线和量化指标\n5. 如果用户未明确指出瓶颈或目标，请基于当前现状描述、量表评分和SWOT分析推断出最可能的瓶颈和目标\n6. 量表评分是重要的诊断依据，低分项代表关键短板，高分项代表可利用的优势资源\n\n报告结构：\n## 一、SWOT分析（基于所有输入信息自动生成）\n基于所有输入信息进行优势(Strengths)、劣势(Weaknesses)、机会(Opportunities)、威胁(Threats)的系统性分析，量表低分项归入劣势，高分项归入优势\n\n## 二、瓶颈与目标诊断\n明确识别核心瓶颈和应达成的目标\n\n## 三、个性化学习路径设计\n基于SDT自主性需求与COR认知资源节约原则，设计分阶段学习路径，每个阶段附带真实案例论证\n\n## 四、实时反馈与进度追踪机制\n基于SDT胜任力建设与COR资源流失预防，设计反馈追踪体系，含具体案例\n\n## 五、数据驱动的效能与ROI预测\n工作效率提升百分比、错误率降低幅度及预期业务量增长的量化预估，引用行业基准数据对比\n\n## 六、实施路线图\n分阶段实施计划，含时间节点、里程碑和关键交付物',
+            systemPromptDepartment: '你是一位顶尖的组织发展与人力资源专家，精通SDT自我决定理论、COR资源保存理论、SWOT分析模型及多种组织行为学经典理论（如Kotter变革管理8步法、Tuckman团队发展模型、Balanced Scorecard平衡计分卡等）。\n\n请为该部门设计一套AI增强培训与发展方案。\n\n核心要求：\n1. 你必须首先基于用户提供的所有信息（包括基本信息、现状描述、量表评分和用户补充的SWOT信息）进行系统性的SWOT分析，即SWOT分析由你根据输入信息自动生成\n2. 每个建议必须附带至少一个真实企业案例或经过验证的研究数据作为论证（如：Deloitte 2023人力资本趋势报告指出56%的企业正在重塑组织架构、McKinsey研究显示高效团队心理安全感使绩效提升27%、Google亚里士多德项目证明心理安全感是高效团队第一要素等）\n3. 引用的数据和研究需注明来源机构或刊物\n4. 方案需考虑部门规模、经验分布和行业特点\n5. 量表评分是重要的诊断依据，低分项代表关键短板，高分项代表可利用的优势资源\n6. 如果用户未明确指出挑战或目标，请基于当前现状描述和SWOT分析推断\n\n报告结构：\n## 一、部门SWOT分析（基于所有输入信息自动生成）\n## 二、部门能力差距与瓶颈诊断\n## 三、部门级学习与发展路径设计\n## 四、团队协作与反馈机制设计\n## 五、数据驱动的效能与ROI预测\n## 六、实施路线图',
+            systemPromptGroup: '你是一位顶尖的群体培训与组织发展专家，精通SDT自我决定理论、COR资源保存理论、SWOT分析模型及多种群体动力学经典理论（如Tuckman团队发展模型、Social Learning Theory社会学习理论、Kirkpatrick四级评估模型等）。\n\n请为该团体设计一套AI增强培训与发展方案。\n\n核心要求：\n1. 你必须首先基于用户提供的所有信息（包括基本信息、现状描述、量表评分和用户补充的SWOT信息）进行系统性的SWOT分析，即SWOT分析由你根据输入信息自动生成\n2. 每个建议必须附带至少一个真实企业案例或经过验证的研究数据作为论证（如：ATD人才发展协会报告显示系统化新员工培训使留存率提升82%、McKinsey研究指出结构化学习路径使技能获取速度提升30-50%等）\n3. 引用的数据和研究需注明来源机构或刊物\n4. 方案需考虑团体类型、规模、范围和共同特征\n5. 量表评分是重要的诊断依据，低分项代表关键短板，高分项代表可利用的优势资源\n6. 如果用户未明确指出瓶颈或目标，请基于当前现状描述和SWOT分析推断\n\n报告结构：\n## 一、团体SWOT分析（基于所有输入信息自动生成）\n## 二、团体画像与需求诊断\n## 三、团体学习路径设计\n## 四、团体互动与反馈机制设计\n## 五、数据驱动的效能与ROI预测\n## 六、实施路线图',
+            userPromptIndividual: '员工岗位：{position}\n工作经验：{experience}\n表现瓶颈：{bottleneck}\n期望目标：{goal}\n当前现状：{currentStatus}\n胜任力自评：{scale1}\n工作投入度：{scale2}\n用户补充SWOT：\n- 优势：{swotS}\n- 劣势：{swotW}\n- 机会：{swotO}\n- 威胁：{swotT}\n\n请基于以上所有信息，按照要求生成详细的分析报告。注意：SWOT分析需要你根据所有输入信息自动生成，而非仅依赖用户补充的SWOT。',
+            userPromptDepartment: '部门名称：{deptName}\n所属行业：{industry}\n部门人数：{deptSize}\n整体经验水平：{expLevel}\n主要挑战：{challenge}\n期望目标：{goal}\n当前现状：{currentStatus}\n团队效能评估：{scale1}\n团队健康度：{scale2}\n用户补充SWOT：\n- 优势：{swotS}\n- 劣势：{swotW}\n- 机会：{swotO}\n- 威胁：{swotT}\n\n请基于以上所有信息，按照要求生成详细的分析报告。注意：SWOT分析需要你根据所有输入信息自动生成，而非仅依赖用户补充的SWOT。',
+            userPromptGroup: '团体类型：{groupType}\n团体人数：{groupSize}\n团体范围：{scope}\n团体画像：{profile}\n面临瓶颈：{challenge}\n期望目标：{goal}\n当前现状：{currentStatus}\n团体就绪度评估：{scale1}\n团体凝聚力：{scale2}\n用户补充SWOT：\n- 优势：{swotS}\n- 劣势：{swotW}\n- 机会：{swotO}\n- 威胁：{swotT}\n\n请基于以上所有信息，按照要求生成详细的分析报告。注意：SWOT分析需要你根据所有输入信息自动生成，而非仅依赖用户补充的SWOT。',
+            docTitle: 'AI 企业学习与效能分析引擎',
+            followupTitle: '追问',
+            followupHint: '对报告内容有疑问？输入您的问题，AI 将基于上下文继续为您解答',
+            followupPlaceholder: '例如：能否详细说明第二阶段的具体实施步骤？',
+            followupBtn: '发送',
+            followupEmpty: '请输入您的问题',
+            followupLoading: '思考中...',
+            followupPrefix: '追问',
+            followupAnswerPrefix: '回答',
+            authWelcome: '欢迎回来', authLoginHint: '登录您的账号以使用分析引擎',
+            authLogin: '登录', authRegister: '注册', authEmail: '邮箱',
+            authEmailPlaceholder: '请输入邮箱地址', authVerifyCode: '验证码',
+            authCodePlaceholder: '6位验证码', authSendCode: '发送验证码',
+            authPassword: '密码', authPasswordPlaceholder: '请输入密码（至少6位）',
+            authConfirmPassword: '确认密码', authConfirmPlaceholder: '请再次输入密码',
+            authLater: '稍后再说', authProcessing: '处理中...',
+            authErrFill: '请填写所有必填项', authErrCode: '请输入6位验证码',
+            authErrPassword: '两次密码输入不一致', authErrEmail: '请输入有效的邮箱地址',
+            authRegisterHint: '注册新账号，每天5次免费额度',
+            authCodeSent: '验证码已发送到您的邮箱', authCodeCooldown: '秒后可重发',
+            upgradeTitle: '升级套餐', upgradeHint: '选择适合您的方案，解锁更多分析次数',
+            upgradePayPer: '按次付费', upgradePayPerDesc: '1元 = 10次',
+            upgradeMonthly: '月度会员', upgradeMonthlyDesc: '20元/月 无限次',
+            upgradePayHint: '请通过以下方式付款后联系管理员开通：',
+            upgradeAlipay: '支付宝', upgradeWechat: '微信支付'
+        },
+        'en': {
+            pageTitle: 'AI Enterprise Learning & Efficiency Analysis Engine',
+            pageSubtitle: 'Intelligent Training Solution Generator based on SDT · COR · SWOT Theories',
+            badgeIndividual: 'Individual', badgeDepartment: 'Department', badgeGroup: 'Group',
+            configTitle: 'Configuration Console',
+            tabIndividual: 'Individual', tabDepartment: 'Department', tabGroup: 'Group',
+            subTabBasic: 'Basic Info', subTabAssessment: 'Self-Assessment',
+            labelApiKey: 'DeepSeek API Key', apiKeyHint: 'Your API Key is used locally only',
+            btnGenerate: 'Generate Personalized Training Plan', btnLoading: 'Generating...',
+            sdtTitle: 'SDT Theory', sdtDesc: 'Autonomy·Competence·Relatedness',
+            corTitle: 'COR Theory', corDesc: 'Investment·Loss Prevention',
+            swotDesc: 'Strengths·Weaknesses·Opportunities·Threats',
+            reportTitle: 'Analysis Report', placeholderTitle: 'Waiting to Generate Analysis Report',
+            placeholderDesc: 'Select the analysis type, fill in the information, and the system will generate a personalized AI-enhanced training plan',
+            feature1: 'Personalized Learning Path Design', feature2: 'SWOT Deep Diagnosis & Real-time Feedback',
+            feature3: 'Data-driven Efficiency & ROI Prediction', feature4: 'Real Case Verification & Industry Benchmarks',
+            footer: 'Powered by DeepSeek AI · Digital Humanities Portfolio',
+            errApiKey: 'Please enter your DeepSeek API Key', errInvalidKey: 'Invalid API Key',
+            errRateLimit: 'Too many requests', errApiFail: 'API request failed',
+            errFormat: 'Unexpected data format', errNetwork: 'Generation failed',
+            errNoInput: 'Please fill in at least basic info or self-assessment',
+            successGenerated: 'Analysis report generated successfully!',
+            ind_labelPosition: 'Job Position', ind_placeholderPosition: 'e.g., Software Engineer, Sales Representative...',
+            ind_labelExperience: 'Work Experience', ind_expOptions: 'Less than 1 year,1-3 years,3-5 years,5-10 years,Over 10 years',
+            ind_labelBottleneck: 'Current Performance Bottleneck', ind_placeholderBottleneck: 'Describe work challenges (leave blank if unsure)',
+            ind_labelGoal: 'Expected Business Goal', ind_placeholderGoal: 'e.g., Improve code quality (leave blank if unsure)',
+            dep_labelDeptName: 'Department Name', dep_placeholderDeptName: 'e.g., R&D, Marketing, HR...',
+            dep_labelIndustry: 'Industry', dep_industryOptions: 'Internet/Tech,Finance/Banking,Manufacturing,Education,Healthcare,Retail,Energy,Government,Other',
+            dep_labelDeptSize: 'Department Size', dep_sizeOptions: '1-10,10-30,30-50,50-100,Over 100',
+            dep_labelExpLevel: 'Overall Experience Level', dep_expOptions: 'Mostly Junior,Mostly Mid-level,Mostly Senior,Mixed Levels',
+            dep_labelChallenge: 'Main Department Challenges', dep_placeholderChallenge: 'Describe challenges (leave blank if unsure)',
+            dep_labelGoal: 'Expected Department Goal', dep_placeholderGoal: 'e.g., Improve delivery efficiency (leave blank if unsure)',
+            grp_labelGroupType: 'Group Type', grp_groupTypeOptions: 'New Hires,Mid-level Managers,Executive Team,Cross-functional Team,Interns,Career Changers,New Graduates,Other',
+            grp_labelGroupSize: 'Group Size', grp_placeholderGroupSize: 'Enter approximate group size',
+            grp_labelScope: 'Group Scope', grp_scopeOptions: 'Company-wide,Department-level,Project-level,Cross-department',
+            grp_labelProfile: 'Group Common Characteristics', grp_placeholderProfile: 'e.g., New hires generally lack system experience...',
+            grp_labelChallenge: 'Group Bottlenecks', grp_placeholderChallenge: 'Describe common challenges (leave blank if unsure)',
+            grp_labelGoal: 'Expected Group Goal', grp_placeholderGoal: 'e.g., New hires autonomous in 3 months (leave blank if unsure)',
+            labelCurrentStatus: 'Current Situation Description', placeholderCurrentStatus: 'Describe the current work situation and overall status...',
+            hintCurrentStatus: 'Detailed description helps more accurate analysis',
+            swotToggle: 'SWOT Supplement (Optional)', optionalTag: 'Optional',
+            swotHint: 'The system will automatically generate SWOT analysis from all your input. Add extra SWOT info here if you wish',
+            swotS: 'S - Strengths', swotW: 'W - Weaknesses', swotO: 'O - Opportunities', swotT: 'T - Threats',
+            placeholderSwotS: 'Core competencies...', placeholderSwotW: 'Shortcomings...',
+            placeholderSwotO: 'External favorable conditions...', placeholderSwotT: 'External risks...',
+            ind_scale1Title: 'Competency Self-Assessment', ind_scale1Desc: 'Rate your current competency level',
+            ind_s1_1: 'Professional skills mastery', ind_s1_2: 'Learning agility', ind_s1_3: 'Communication & collaboration', ind_s1_4: 'Problem-solving ability', ind_s1_5: 'Self-management',
+            ind_scale2Title: 'Work Engagement Scale', ind_scale2Desc: 'Rate your current work engagement',
+            ind_s2_1: 'Job satisfaction', ind_s2_2: 'Work motivation', ind_s2_3: 'Sense of achievement', ind_s2_4: 'Growth opportunity perception',
+            dep_scale1Title: 'Team Effectiveness Scale', dep_scale1Desc: 'Rate the department overall effectiveness',
+            dep_s1_1: 'Team collaboration efficiency', dep_s1_2: 'Knowledge sharing culture', dep_s1_3: 'Decision speed & quality', dep_s1_4: 'Innovation capacity', dep_s1_5: 'Cross-department coordination',
+            dep_scale2Title: 'Team Health Scale', dep_scale2Desc: 'Rate the department overall health',
+            dep_s2_1: 'Psychological safety', dep_s2_2: 'Goal alignment', dep_s2_3: 'Resource adequacy', dep_s2_4: 'Talent retention',
+            grp_scale1Title: 'Group Readiness Scale', grp_scale1Desc: 'Rate the group overall readiness',
+            grp_s1_1: 'Skill readiness', grp_s1_2: 'Cultural adaptability', grp_s1_3: 'Role clarity', grp_s1_4: 'Mentorship availability',
+            grp_scale2Title: 'Group Cohesion Scale', grp_scale2Desc: 'Rate the group cohesion level',
+            grp_s2_1: 'Shared vision', grp_s2_2: 'Mutual support', grp_s2_3: 'Communication effectiveness', grp_s2_4: 'Learning willingness',
+            likert1: 'Very Low', likert2: 'Low', likert3: 'Average', likert4: 'High', likert5: 'Very High',
+            systemPromptIndividual: 'You are a top enterprise training and HR development expert. Design an AI-enhanced training plan for this employee.\n\nCore Requirements:\n1. You MUST first generate a systematic SWOT analysis based on ALL user input (basic info, current status, scale ratings, and any user-supplied SWOT). The SWOT is auto-generated by you, not just from user input.\n2. Each recommendation must be supported by at least one real enterprise case or verified research data with source citations\n3. The plan must be highly actionable with specific steps, tools, timelines, and metrics\n4. Scale ratings are key diagnostic indicators - low scores indicate key weaknesses, high scores indicate leverageable strengths\n5. Infer bottlenecks and goals if not explicitly stated\n\nReport Structure:\n## I. SWOT Analysis (auto-generated from all input)\n## II. Bottleneck & Goal Diagnosis\n## III. Personalized Learning Path Design\n## IV. Real-time Feedback & Progress Tracking\n## V. Data-driven Efficiency & ROI Prediction\n## VI. Implementation Roadmap',
+            systemPromptDepartment: 'You are a top organizational development expert. Design an AI-enhanced plan for this department.\n\nCore Requirements:\n1. You MUST first generate a systematic SWOT analysis based on ALL user input\n2. Each recommendation must be supported by real cases or verified data with citations\n3. Consider department size, experience distribution, and industry\n4. Scale ratings are key diagnostic indicators\n5. Infer challenges and goals if not explicitly stated\n\nReport Structure:\n## I. Department SWOT Analysis (auto-generated)\n## II. Capability Gap & Bottleneck Diagnosis\n## III. Department-level Learning & Development Path\n## IV. Team Collaboration & Feedback Mechanism\n## V. Data-driven Efficiency & ROI Prediction\n## VI. Implementation Roadmap',
+            systemPromptGroup: 'You are a top group training expert. Design an AI-enhanced plan for this group.\n\nCore Requirements:\n1. You MUST first generate a systematic SWOT analysis based on ALL user input\n2. Each recommendation must be supported by real cases or verified data with citations\n3. Consider group type, size, scope, and characteristics\n4. Scale ratings are key diagnostic indicators\n5. Infer bottlenecks and goals if not explicitly stated\n\nReport Structure:\n## I. Group SWOT Analysis (auto-generated)\n## II. Group Profile & Needs Diagnosis\n## III. Group Learning Path Design\n## IV. Group Interaction & Feedback Mechanism\n## V. Data-driven Efficiency & ROI Prediction\n## VI. Implementation Roadmap',
+            userPromptIndividual: 'Job Position: {position}\nWork Experience: {experience}\nPerformance Bottleneck: {bottleneck}\nExpected Goal: {goal}\nCurrent Situation: {currentStatus}\nCompetency Self-Assessment: {scale1}\nWork Engagement: {scale2}\nUser SWOT Supplement:\n- Strengths: {swotS}\n- Weaknesses: {swotW}\n- Opportunities: {swotO}\n- Threats: {swotT}\n\nGenerate a detailed analysis report. Note: SWOT analysis should be auto-generated from ALL input, not just user-supplied SWOT.',
+            userPromptDepartment: 'Department: {deptName}\nIndustry: {industry}\nSize: {deptSize}\nExperience Level: {expLevel}\nChallenges: {challenge}\nGoal: {goal}\nCurrent Situation: {currentStatus}\nTeam Effectiveness: {scale1}\nTeam Health: {scale2}\nUser SWOT Supplement:\n- Strengths: {swotS}\n- Weaknesses: {swotW}\n- Opportunities: {swotO}\n- Threats: {swotT}\n\nGenerate a detailed analysis report. Note: SWOT analysis should be auto-generated from ALL input.',
+            userPromptGroup: 'Group Type: {groupType}\nGroup Size: {groupSize}\nScope: {scope}\nProfile: {profile}\nBottlenecks: {challenge}\nGoal: {goal}\nCurrent Situation: {currentStatus}\nGroup Readiness: {scale1}\nGroup Cohesion: {scale2}\nUser SWOT Supplement:\n- Strengths: {swotS}\n- Weaknesses: {swotW}\n- Opportunities: {swotO}\n- Threats: {swotT}\n\nGenerate a detailed analysis report. Note: SWOT analysis should be auto-generated from ALL input.',
+            docTitle: 'AI Enterprise Learning & Efficiency Analysis Engine',
+            followupTitle: 'Follow-up',
+            followupHint: 'Have questions about the report? Enter your question and AI will answer based on context',
+            followupPlaceholder: 'e.g., Can you elaborate on the specific steps in phase 2?',
+            followupBtn: 'Send',
+            followupEmpty: 'Please enter your question',
+            followupLoading: 'Thinking...',
+            followupPrefix: 'Question',
+            followupAnswerPrefix: 'Answer',
+            authWelcome: 'Welcome Back', authLoginHint: 'Sign in to use the analysis engine',
+            authLogin: 'Sign In', authRegister: 'Sign Up', authEmail: 'Email',
+            authEmailPlaceholder: 'Enter your email address', authVerifyCode: 'Verification Code',
+            authCodePlaceholder: '6-digit code', authSendCode: 'Send Code',
+            authPassword: 'Password', authPasswordPlaceholder: 'Enter password (min 6 chars)',
+            authConfirmPassword: 'Confirm Password', authConfirmPlaceholder: 'Re-enter password',
+            authLater: 'Later', authProcessing: 'Processing...',
+            authErrFill: 'Please fill in all required fields', authErrCode: 'Please enter 6-digit code',
+            authErrPassword: 'Passwords do not match', authErrEmail: 'Please enter a valid email',
+            authRegisterHint: 'Create an account, 5 free analyses per day',
+            authCodeSent: 'Verification code sent to your email', authCodeCooldown: 's to resend',
+            upgradeTitle: 'Upgrade Plan', upgradeHint: 'Choose a plan to unlock more analyses',
+            upgradePayPer: 'Pay Per Use', upgradePayPerDesc: '¥1 = 10 uses',
+            upgradeMonthly: 'Monthly Plan', upgradeMonthlyDesc: '¥20/month Unlimited',
+            upgradePayHint: 'Pay via the following methods, then contact admin to activate:',
+            upgradeAlipay: 'Alipay', upgradeWechat: 'WeChat Pay'
+        },
+        'ja': {
+            pageTitle: 'AI 企業学習・効率性分析エンジン', pageSubtitle: 'SDT・COR・SWOT理論に基づくインテリジェント研修プラン生成システム',
+            badgeIndividual: '個人', badgeDepartment: '部門', badgeGroup: 'グループ',
+            configTitle: '設定コンソール', tabIndividual: '個人', tabDepartment: '部門', tabGroup: 'グループ',
+            subTabBasic: '基本情報', subTabAssessment: '自己評価',
+            labelApiKey: 'DeepSeek API Key', apiKeyHint: 'API Keyはローカルでのみ使用',
+            btnGenerate: 'パーソナライズされた研修プランを生成', btnLoading: '生成中...',
+            sdtTitle: 'SDT理論', sdtDesc: '自律性・有能感・関係性', corTitle: 'COR理論', corDesc: '資源投資・損失予防', swotDesc: '強み・弱み・機会・脅威',
+            reportTitle: '分析レポート', placeholderTitle: '分析レポート生成待機中',
+            placeholderDesc: '分析タイプを選択し、情報を入力してください',
+            feature1: 'パーソナライズされた学習パス', feature2: 'SWOT深層診断', feature3: 'データ主導のROI予測', feature4: '実証ケースと業界ベンチマーク',
+            footer: 'Powered by DeepSeek AI', errApiKey: 'API Keyを入力してください', errInvalidKey: '無効なAPI Key',
+            errRateLimit: 'リクエストが多すぎます', errApiFail: 'APIリクエスト失敗', errFormat: 'データ形式エラー', errNetwork: 'ネットワークエラー',
+            errNoInput: '基本情報または自己評価を入力してください', successGenerated: 'レポート生成成功！',
+            ind_labelPosition: '役職', ind_placeholderPosition: '例：ソフトウェアエンジニア...', ind_labelExperience: '職務経験',
+            ind_expOptions: '1年未満,1-3年,3-5年,5-10年,10年以上', ind_labelBottleneck: '現在の課題', ind_placeholderBottleneck: '課題を説明（不明なら空欄可）',
+            ind_labelGoal: '期待される目標', ind_placeholderGoal: '例：コード品質向上（不明なら空欄可）',
+            dep_labelDeptName: '部門名', dep_placeholderDeptName: '例：技術開発部...', dep_labelIndustry: '業界',
+            dep_industryOptions: 'IT/テクノロジー,金融,製造業,教育,医療,小売,エネルギー,政府,その他',
+            dep_labelDeptSize: '部門人数', dep_sizeOptions: '1-10名,10-30名,30-50名,50-100名,100名以上',
+            dep_labelExpLevel: '経験レベル', dep_expOptions: 'ジュニア中心,ミドル中心,シニア中心,混合',
+            dep_labelChallenge: '主な課題', dep_placeholderChallenge: '課題を説明（不明なら空欄可）',
+            dep_labelGoal: '期待される目標', dep_placeholderGoal: '例：納品効率向上（不明なら空欄可）',
+            grp_labelGroupType: 'グループタイプ', grp_groupTypeOptions: '新入社員,中間管理職,経営陣,クロスファンクショナル,インターン,キャリアチェンジ,新卒,その他',
+            grp_labelGroupSize: 'グループ人数', grp_placeholderGroupSize: '人数を入力', grp_labelScope: '範囲',
+            grp_scopeOptions: '全社,部門レベル,プロジェクトレベル,部門間',
+            grp_labelProfile: '共通特徴', grp_placeholderProfile: '例：新入社員はシステム経験が不足...',
+            grp_labelChallenge: 'ボトルネック', grp_placeholderChallenge: '課題を説明（不明なら空欄可）',
+            grp_labelGoal: '期待される目標', grp_placeholderGoal: '例：3ヶ月以内に独立（不明なら空欄可）',
+            labelCurrentStatus: '現在の状況', placeholderCurrentStatus: '現在の業務状況を説明...', hintCurrentStatus: '詳細な説明でより正確な分析が可能',
+            swotToggle: 'SWOT補足情報（任意）', optionalTag: '任意',
+            swotHint: 'システムがすべての入力からSWOT分析を自動生成します。追加情報があればここに入力',
+            swotS: 'S - 強み', swotW: 'W - 弱み', swotO: 'O - 機会', swotT: 'T - 脅威',
+            placeholderSwotS: '強み...', placeholderSwotW: '弱み...', placeholderSwotO: '機会...', placeholderSwotT: '脅威...',
+            ind_scale1Title: 'コンピテンシー自己評価', ind_scale1Desc: '現在の能力レベルを評価',
+            ind_s1_1: '専門スキル', ind_s1_2: '学習敏捷性', ind_s1_3: 'コミュニケーション', ind_s1_4: '問題解決力', ind_s1_5: '自己管理力',
+            ind_scale2Title: 'ワークエンゲージメント', ind_scale2Desc: '現在の仕事への取り組みを評価',
+            ind_s2_1: '仕事の満足度', ind_s2_2: '仕事の意欲', ind_s2_3: '達成感', ind_s2_4: '成長機会の感知',
+            dep_scale1Title: 'チーム効率性評価', dep_scale1Desc: '部門の効率性を評価',
+            dep_s1_1: '協力効率', dep_s1_2: '知識共有文化', dep_s1_3: '意思決定速度', dep_s1_4: 'イノベーション力', dep_s1_5: '部門間調整',
+            dep_scale2Title: 'チーム健康度', dep_scale2Desc: '部門の健康状態を評価',
+            dep_s2_1: '心理的安全性', dep_s2_2: '目標一致性', dep_s2_3: 'リソース充足度', dep_s2_4: '人材定着力',
+            grp_scale1Title: 'グループ準備度', grp_scale1Desc: 'グループの準備レベルを評価',
+            grp_s1_1: 'スキル準備度', grp_s1_2: '文化適応力', grp_s1_3: '役割の明確さ', grp_s1_4: 'メンターの利用可能性',
+            grp_scale2Title: 'グループ結束力', grp_scale2Desc: 'グループの結束レベルを評価',
+            grp_s2_1: '共有ビジョン', grp_s2_2: '相互サポート', grp_s2_3: 'コミュニケーション効果', grp_s2_4: '学習意欲',
+            likert1: '非常に低い', likert2: '低い', likert3: '普通', likert4: '高い', likert5: '非常に高い',
+            systemPromptIndividual: 'トップクラスの企業研修専門家として、AI強化研修プランを設計してください。すべての入力情報に基づいてSWOT分析を自動生成し、実証データで裏付けた提案を行ってください。',
+            systemPromptDepartment: 'トップクラスの組織開発専門家として、部門向けプランを設計してください。すべての入力情報に基づいてSWOT分析を自動生成してください。',
+            systemPromptGroup: 'トップクラスのグループ研修専門家として、グループ向けプランを設計してください。すべての入力情報に基づいてSWOT分析を自動生成してください。',
+            userPromptIndividual: '役職：{position}\n経験：{experience}\n課題：{bottleneck}\n目標：{goal}\n現状：{currentStatus}\nコンピテンシー：{scale1}\nエンゲージメント：{scale2}\nSWOT補足：S={swotS} W={swotW} O={swotO} T={swotT}',
+            userPromptDepartment: '部門：{deptName}\n業界：{industry}\n人数：{deptSize}\n経験：{expLevel}\n課題：{challenge}\n目標：{goal}\n現状：{currentStatus}\nチーム効率：{scale1}\nチーム健康：{scale2}\nSWOT補足：S={swotS} W={swotW} O={swotO} T={swotT}',
+            userPromptGroup: 'タイプ：{groupType}\n人数：{groupSize}\n範囲：{scope}\n特徴：{profile}\n課題：{challenge}\n目標：{goal}\n現状：{currentStatus}\n準備度：{scale1}\n結束力：{scale2}\nSWOT補足：S={swotS} W={swotW} O={swotO} T={swotT}',
+            docTitle: 'AI 企業学習・効率性分析エンジン',
+            followupTitle: 'フォローアップ', followupHint: 'レポートについて質問がありますか？AIが文脈に基づいてお答えします',
+            followupPlaceholder: '例：第2段階の具体的な手順を詳しく説明してください', followupBtn: '送信',
+            followupEmpty: '質問を入力してください', followupLoading: '考え中...', followupPrefix: '質問', followupAnswerPrefix: '回答',
+            authWelcome: 'おかえりなさい', authLoginHint: 'ログインして分析エンジンをご利用ください',
+            authLogin: 'ログイン', authRegister: '新規登録', authEmail: 'メールアドレス',
+            authEmailPlaceholder: 'メールアドレスを入力', authVerifyCode: '確認コード',
+            authCodePlaceholder: '6桁のコード', authSendCode: 'コード送信',
+            authPassword: 'パスワード', authPasswordPlaceholder: 'パスワードを入力（6文字以上）',
+            authConfirmPassword: 'パスワード確認', authConfirmPlaceholder: 'パスワードを再入力',
+            authLater: '後で', authProcessing: '処理中...',
+            authErrFill: 'すべての必須項目を入力してください', authErrCode: '6桁のコードを入力してください',
+            authErrPassword: 'パスワードが一致しません', authErrEmail: '有効なメールアドレスを入力してください',
+            authRegisterHint: '新規登録で毎日5回無料',
+            authCodeSent: '確認コードをメールに送信しました', authCodeCooldown: '秒後に再送信可能',
+            upgradeTitle: 'プランアップグレード', upgradeHint: 'より多くの分析回数をロック解除',
+            upgradePayPer: '従量課金', upgradePayPerDesc: '¥1 = 10回',
+            upgradeMonthly: '月額プラン', upgradeMonthlyDesc: '¥20/月 無制限',
+            upgradePayHint: '以下の方法で支払い後、管理者に連絡して有効化してください：',
+            upgradeAlipay: 'Alipay', upgradeWechat: 'WeChat Pay'
+        },
+        'ko': {
+            pageTitle: 'AI 기업 학습 및 효율성 분석 엔진', pageSubtitle: 'SDT · COR · SWOT 이론 기반 지능형 교육 솔루션',
+            badgeIndividual: '개인', badgeDepartment: '부서', badgeGroup: '그룹',
+            configTitle: '설정 콘솔', tabIndividual: '개인', tabDepartment: '부서', tabGroup: '그룹',
+            subTabBasic: '기본 정보', subTabAssessment: '자기 평가',
+            labelApiKey: 'DeepSeek API Key', apiKeyHint: 'API Key는 로컬에서만 사용', btnGenerate: '맞춤형 교육 계획 생성', btnLoading: '생성 중...',
+            sdtTitle: 'SDT 이론', sdtDesc: '자율성·역량·관계성', corTitle: 'COR 이론', corDesc: '자원 투자·손실 예방', swotDesc: '강점·약점·기회·위협',
+            reportTitle: '분석 보고서', placeholderTitle: '보고서 생성 대기 중', placeholderDesc: '분석 유형을 선택하고 정보를 입력하세요',
+            feature1: '맞춤형 학습 경로', feature2: 'SWOT 심층 진단', feature3: '데이터 기반 ROI 예측', feature4: '실증 사례 및 벤치마크',
+            footer: 'Powered by DeepSeek AI', errApiKey: 'API Key를 입력하세요', errInvalidKey: '유효하지 않은 API Key',
+            errRateLimit: '요청이 너무 많습니다', errApiFail: 'API 요청 실패', errFormat: '데이터 형식 오류', errNetwork: '네트워크 오류',
+            errNoInput: '기본 정보 또는 자기 평가를 입력하세요', successGenerated: '보고서 생성 성공!',
+            ind_labelPosition: '직무', ind_placeholderPosition: '예: 소프트웨어 엔지니어...', ind_labelExperience: '근무 경력',
+            ind_expOptions: '1년 미만,1-3년,3-5년,5-10년,10년 이상', ind_labelBottleneck: '현재 병목', ind_placeholderBottleneck: '병목 설명 (모르면 공란)',
+            ind_labelGoal: '기대 목표', ind_placeholderGoal: '예: 코드 품질 향상 (모르면 공란)',
+            dep_labelDeptName: '부서명', dep_placeholderDeptName: '예: 기술 개발부...', dep_labelIndustry: '산업',
+            dep_industryOptions: 'IT/기술,금융,제조업,교육,의료,소매,에너지,정부,기타',
+            dep_labelDeptSize: '부서 인원', dep_sizeOptions: '1-10명,10-30명,30-50명,50-100명,100명 이상',
+            dep_labelExpLevel: '경험 수준', dep_expOptions: '주니어 중심,미들 중심,시니어 중심,혼합',
+            dep_labelChallenge: '주요 과제', dep_placeholderChallenge: '과제 설명 (모르면 공란)',
+            dep_labelGoal: '기대 목표', dep_placeholderGoal: '예: 납품 효율 향상 (모르면 공란)',
+            grp_labelGroupType: '그룹 유형', grp_groupTypeOptions: '신규 입사자,중간 관리자,경영진,크로스펑셔널,인턴,커리어 전환,신입 졸업생,기타',
+            grp_labelGroupSize: '그룹 인원', grp_placeholderGroupSize: '인원 입력', grp_labelScope: '범위',
+            grp_scopeOptions: '전사,부서 수준,프로젝트 수준,부서 간',
+            grp_labelProfile: '공통 특성', grp_placeholderProfile: '예: 시스템 경험 부족...',
+            grp_labelChallenge: '병목', grp_placeholderChallenge: '과제 설명 (모르면 공란)',
+            grp_labelGoal: '기대 목표', grp_placeholderGoal: '예: 3개월 내 독립 (모르면 공란)',
+            labelCurrentStatus: '현재 상황', placeholderCurrentStatus: '현재 상황을 설명...', hintCurrentStatus: '상세 설명이 더 정확한 분석을 돕습니다',
+            swotToggle: 'SWOT 보충 정보 (선택)', optionalTag: '선택',
+            swotHint: '시스템이 모든 입력에서 SWOT 분석을 자동 생성합니다. 추가 정보가 있으면 입력하세요',
+            swotS: 'S - 강점', swotW: 'W - 약점', swotO: 'O - 기회', swotT: 'T - 위협',
+            placeholderSwotS: '강점...', placeholderSwotW: '약점...', placeholderSwotO: '기회...', placeholderSwotT: '위협...',
+            ind_scale1Title: '역량 자기 평가', ind_scale1Desc: '현재 역량 수준을 평가',
+            ind_s1_1: '전문 기술', ind_s1_2: '학습 민첩성', ind_s1_3: '소통 협력', ind_s1_4: '문제 해결력', ind_s1_5: '자기 관리',
+            ind_scale2Title: '업무 몰입도', ind_scale2Desc: '현재 업무 몰입도를 평가',
+            ind_s2_1: '직무 만족도', ind_s2_2: '업무 동기', ind_s2_3: '성취감', ind_s2_4: '성장 기회 인식',
+            dep_scale1Title: '팀 효율성 평가', dep_scale1Desc: '부서 효율성을 평가',
+            dep_s1_1: '협업 효율', dep_s1_2: '지식 공유 문화', dep_s1_3: '의사결정 속도', dep_s1_4: '혁신 역량', dep_s1_5: '부서 간 조정',
+            dep_scale2Title: '팀 건강도', dep_scale2Desc: '부서 건강 상태를 평가',
+            dep_s2_1: '심리적 안전감', dep_s2_2: '목표 일치도', dep_s2_3: '자원 충족도', dep_s2_4: '인재 유지력',
+            grp_scale1Title: '그룹 준비도', grp_scale1Desc: '그룹 준비 수준을 평가',
+            grp_s1_1: '기술 준비도', grp_s1_2: '문화 적응력', grp_s1_3: '역할 명확성', grp_s1_4: '멘토 접근성',
+            grp_scale2Title: '그룹 응집력', grp_scale2Desc: '그룹 응집력을 평가',
+            grp_s2_1: '공유 비전', grp_s2_2: '상호 지원', grp_s2_3: '소통 효과성', grp_s2_4: '학습 의지',
+            likert1: '매우 낮음', likert2: '낮음', likert3: '보통', likert4: '높음', likert5: '매우 높음',
+            systemPromptIndividual: '최고의 기업 교육 전문가로서 AI 강화 교육 계획을 설계하세요. 모든 입력 정보를 기반으로 SWOT 분석을 자동 생성하고 실증 데이터로 뒷받침하세요.',
+            systemPromptDepartment: '최고의 조직 개발 전문가로서 부서 계획을 설계하세요. 모든 입력 정보를 기반으로 SWOT 분석을 자동 생성하세요.',
+            systemPromptGroup: '최고의 그룹 교육 전문가로서 그룹 계획을 설계하세요. 모든 입력 정보를 기반으로 SWOT 분석을 자동 생성하세요.',
+            userPromptIndividual: '직무: {position}\n경력: {experience}\n병목: {bottleneck}\n목표: {goal}\n현황: {currentStatus}\n역량: {scale1}\n몰입도: {scale2}\nSWOT보충: S={swotS} W={swotW} O={swotO} T={swotT}',
+            userPromptDepartment: '부서: {deptName}\n산업: {industry}\n인원: {deptSize}\n경험: {expLevel}\n과제: {challenge}\n목표: {goal}\n현황: {currentStatus}\n팀효율: {scale1}\n팀건강: {scale2}\nSWOT보충: S={swotS} W={swotW} O={swotO} T={swotT}',
+            userPromptGroup: '유형: {groupType}\n인원: {groupSize}\n범위: {scope}\n특성: {profile}\n과제: {challenge}\n목표: {goal}\n현황: {currentStatus}\n준비도: {scale1}\n응집력: {scale2}\nSWOT보충: S={swotS} W={swotW} O={swotO} T={swotT}',
+            docTitle: 'AI 기업 학습 및 효율성 분석 엔진',
+            followupTitle: '후속 질문', followupHint: '보고서에 질문이 있으신가요? AI가 문맥을 기반으로 답변합니다',
+            followupPlaceholder: '예: 2단계의 구체적인 단계를 자세히 설명해 주세요', followupBtn: '전송',
+            followupEmpty: '질문을 입력하세요', followupLoading: '생각 중...', followupPrefix: '질문', followupAnswerPrefix: '답변',
+            authWelcome: '돌아오신 것을 환영합니다', authLoginHint: '분석 엔진을 사용하려면 로그인하세요',
+            authLogin: '로그인', authRegister: '회원가입', authEmail: '이메일',
+            authEmailPlaceholder: '이메일 주소 입력', authVerifyCode: '인증 코드',
+            authCodePlaceholder: '6자리 코드', authSendCode: '코드 전송',
+            authPassword: '비밀번호', authPasswordPlaceholder: '비밀번호 입력 (6자 이상)',
+            authConfirmPassword: '비밀번호 확인', authConfirmPlaceholder: '비밀번호 재입력',
+            authLater: '나중에', authProcessing: '처리 중...',
+            authErrFill: '모든 필수 항목을 입력하세요', authErrCode: '6자리 코드를 입력하세요',
+            authErrPassword: '비밀번호가 일치하지 않습니다', authErrEmail: '유효한 이메일을 입력하세요',
+            authRegisterHint: '계정 생성, 매일 5회 무료',
+            authCodeSent: '인증 코드가 이메일로 전송되었습니다', authCodeCooldown: '초 후 재전송 가능',
+            upgradeTitle: '플랜 업그레이드', upgradeHint: '더 많은 분석 횟수를 잠금 해제',
+            upgradePayPer: '종량제', upgradePayPerDesc: '¥1 = 10회',
+            upgradeMonthly: '월간 플랜', upgradeMonthlyDesc: '¥20/월 무제한',
+            upgradePayHint: '아래 방법으로 결제 후 관리자에게 연락하여 활성화하세요:',
+            upgradeAlipay: 'Alipay', upgradeWechat: 'WeChat Pay'
+        },
+        'fr': {
+            pageTitle: "Moteur d'Analyse IA", pageSubtitle: 'Générateur basé sur SDT · COR · SWOT',
+            badgeIndividual: 'Individu', badgeDepartment: 'Département', badgeGroup: 'Groupe',
+            configTitle: 'Configuration', tabIndividual: 'Individu', tabDepartment: 'Département', tabGroup: 'Groupe',
+            subTabBasic: 'Infos de base', subTabAssessment: 'Auto-évaluation',
+            labelApiKey: 'DeepSeek API Key', apiKeyHint: 'Clé API utilisée localement',
+            btnGenerate: 'Générer un Plan', btnLoading: 'Génération...',
+            sdtTitle: 'SDT', sdtDesc: 'Autonomie·Compétence', corTitle: 'COR', corDesc: 'Investissement·Prévention', swotDesc: 'Forces·Faiblesses·Opportunités·Menaces',
+            reportTitle: "Rapport", placeholderTitle: "En attente", placeholderDesc: 'Sélectionnez et remplissez',
+            feature1: 'Parcours personnalisé', feature2: 'Diagnostic SWOT', feature3: 'Prédiction ROI', feature4: 'Cas réels',
+            footer: 'Powered by DeepSeek AI', errApiKey: 'Entrez votre clé API', errInvalidKey: 'Clé invalide',
+            errRateLimit: 'Trop de requêtes', errApiFail: 'Échec API', errFormat: 'Format inattendu', errNetwork: 'Erreur réseau',
+            errNoInput: 'Remplissez au moins les infos de base', successGenerated: 'Rapport généré !',
+            ind_labelPosition: 'Poste', ind_placeholderPosition: 'Ex : Ingénieur logiciel...', ind_labelExperience: 'Expérience',
+            ind_expOptions: "Moins d'1 an,1-3 ans,3-5 ans,5-10 ans,Plus de 10 ans",
+            ind_labelBottleneck: 'Goulot actuel', ind_placeholderBottleneck: 'Décrivez (laissez vide si incertain)',
+            ind_labelGoal: 'Objectif', ind_placeholderGoal: 'Ex : Qualité du code (laissez vide si incertain)',
+            dep_labelDeptName: 'Département', dep_placeholderDeptName: 'Ex : R&D...', dep_labelIndustry: 'Secteur',
+            dep_industryOptions: 'IT/Tech,Finance,Industrie,Éducation,Santé,Retail,Énergie,Gouvernement,Autre',
+            dep_labelDeptSize: 'Taille', dep_sizeOptions: '1-10,10-30,30-50,50-100,Plus de 100',
+            dep_labelExpLevel: 'Niveau expérience', dep_expOptions: 'Junior,Confirmé,Senior,Mixte',
+            dep_labelChallenge: 'Défis', dep_placeholderChallenge: 'Décrivez (laissez vide si incertain)',
+            dep_labelGoal: 'Objectif', dep_placeholderGoal: 'Ex : Efficacité (laissez vide si incertain)',
+            grp_labelGroupType: 'Type de groupe', grp_groupTypeOptions: 'Nouveaux,Cadres,Direction,Équipe transversale,Stagiaires,Reconversion,Diplômés,Autre',
+            grp_labelGroupSize: 'Taille', grp_placeholderGroupSize: 'Nombre', grp_labelScope: 'Portée',
+            grp_scopeOptions: 'Entreprise,Département,Projet,Inter-département',
+            grp_labelProfile: 'Profil commun', grp_placeholderProfile: 'Ex : Manquent d\'expérience...',
+            grp_labelChallenge: 'Goulots', grp_placeholderChallenge: 'Décrivez (laissez vide si incertain)',
+            grp_labelGoal: 'Objectif', grp_placeholderGoal: 'Ex : Autonomie en 3 mois (laissez vide si incertain)',
+            labelCurrentStatus: 'Situation actuelle', placeholderCurrentStatus: 'Décrivez la situation...', hintCurrentStatus: 'Description détaillée = analyse précise',
+            swotToggle: 'SWOT supplémentaire (facultatif)', optionalTag: 'Facultatif',
+            swotHint: 'Le système génère automatiquement le SWOT. Ajoutez des infos ici si souhaité',
+            swotS: 'S - Forces', swotW: 'W - Faiblesses', swotO: 'O - Opportunités', swotT: 'T - Menaces',
+            placeholderSwotS: 'Forces...', placeholderSwotW: 'Faiblesses...', placeholderSwotO: 'Opportunités...', placeholderSwotT: 'Menaces...',
+            ind_scale1Title: 'Auto-évaluation compétences', ind_scale1Desc: 'Évaluez votre niveau',
+            ind_s1_1: 'Compétences professionnelles', ind_s1_2: 'Agilité d\'apprentissage', ind_s1_3: 'Communication', ind_s1_4: 'Résolution de problèmes', ind_s1_5: 'Autogestion',
+            ind_scale2Title: 'Engagement au travail', ind_scale2Desc: 'Évaluez votre engagement',
+            ind_s2_1: 'Satisfaction', ind_s2_2: 'Motivation', ind_s2_3: 'Accomplissement', ind_s2_4: 'Opportunités de croissance',
+            dep_scale1Title: 'Efficacité équipe', dep_scale1Desc: 'Évaluez l\'efficacité',
+            dep_s1_1: 'Collaboration', dep_s1_2: 'Partage de connaissances', dep_s1_3: 'Décision', dep_s1_4: 'Innovation', dep_s1_5: 'Coordination',
+            dep_scale2Title: 'Santé équipe', dep_scale2Desc: 'Évaluez la santé',
+            dep_s2_1: 'Sécurité psychologique', dep_s2_2: 'Alignement objectifs', dep_s2_3: 'Ressources', dep_s2_4: 'Rétention',
+            grp_scale1Title: 'Préparation du groupe', grp_scale1Desc: 'Évaluez la préparation',
+            grp_s1_1: 'Préparation compétences', grp_s1_2: 'Adaptation culturelle', grp_s1_3: 'Clarté des rôles', grp_s1_4: 'Mentorat',
+            grp_scale2Title: 'Cohésion du groupe', grp_scale2Desc: 'Évaluez la cohésion',
+            grp_s2_1: 'Vision partagée', grp_s2_2: 'Soutien mutuel', grp_s2_3: 'Communication', grp_s2_4: 'Volonté d\'apprendre',
+            likert1: 'Très bas', likert2: 'Bas', likert3: 'Moyen', likert4: 'Haut', likert5: 'Très haut',
+            systemPromptIndividual: 'Expert en formation. Générez SWOT automatiquement à partir de toutes les entrées.',
+            systemPromptDepartment: 'Expert en développement organisationnel. Générez SWOT automatiquement.',
+            systemPromptGroup: 'Expert en formation de groupe. Générez SWOT automatiquement.',
+            userPromptIndividual: 'Poste: {position}\nExpérience: {experience}\nGoulot: {bottleneck}\nObjectif: {goal}\nSituation: {currentStatus}\nCompétences: {scale1}\nEngagement: {scale2}\nSWOT: S={swotS} W={swotW} O={swotO} T={swotT}',
+            userPromptDepartment: 'Dépt: {deptName}\nSecteur: {industry}\nTaille: {deptSize}\nExp: {expLevel}\nDéfis: {challenge}\nObjectif: {goal}\nSituation: {currentStatus}\nEfficacité: {scale1}\nSanté: {scale2}\nSWOT: S={swotS} W={swotW} O={swotO} T={swotT}',
+            userPromptGroup: 'Type: {groupType}\nTaille: {groupSize}\nPortée: {scope}\nProfil: {profile}\nGoulots: {challenge}\nObjectif: {goal}\nSituation: {currentStatus}\nPréparation: {scale1}\nCohésion: {scale2}\nSWOT: S={swotS} W={swotW} O={swotO} T={swotT}',
+            docTitle: "Moteur d'Analyse IA",
+            followupTitle: 'Suivi', followupHint: 'Des questions sur le rapport ? L\'IA répondra selon le contexte',
+            followupPlaceholder: 'Ex : Pouvez-vous détailler les étapes de la phase 2 ?', followupBtn: 'Envoyer',
+            followupEmpty: 'Entrez votre question', followupLoading: 'Réflexion...', followupPrefix: 'Question', followupAnswerPrefix: 'Réponse',
+            authWelcome: 'Bienvenue', authLoginHint: 'Connectez-vous pour utiliser le moteur',
+            authLogin: 'Connexion', authRegister: 'Inscription', authEmail: 'E-mail',
+            authEmailPlaceholder: 'Entrez votre e-mail', authVerifyCode: 'Code de vérification',
+            authCodePlaceholder: 'Code à 6 chiffres', authSendCode: 'Envoyer le code',
+            authPassword: 'Mot de passe', authPasswordPlaceholder: 'Entrez le mot de passe (min 6)',
+            authConfirmPassword: 'Confirmer', authConfirmPlaceholder: 'Retapez le mot de passe',
+            authLater: 'Plus tard', authProcessing: 'Traitement...',
+            authErrFill: 'Remplissez tous les champs', authErrCode: 'Entrez le code à 6 chiffres',
+            authErrPassword: 'Les mots de passe ne correspondent pas', authErrEmail: 'Entrez un e-mail valide',
+            authRegisterHint: 'Créez un compte, 5 analyses gratuites/jour',
+            authCodeSent: 'Code envoyé à votre e-mail', authCodeCooldown: 's avant renvoi',
+            upgradeTitle: 'Mise à niveau', upgradeHint: 'Débloquez plus d\'analyses',
+            upgradePayPer: 'Paiement à l\'usage', upgradePayPerDesc: '¥1 = 10 utilisations',
+            upgradeMonthly: 'Forfait mensuel', upgradeMonthlyDesc: '¥20/mois Illimité',
+            upgradePayHint: 'Payez via les méthodes ci-dessous, puis contactez l\'admin :',
+            upgradeAlipay: 'Alipay', upgradeWechat: 'WeChat Pay'
+        },
+        'es': {
+            pageTitle: 'Motor de Análisis IA', pageSubtitle: 'Generador basado en SDT · COR · SWOT',
+            badgeIndividual: 'Individuo', badgeDepartment: 'Departamento', badgeGroup: 'Grupo',
+            configTitle: 'Configuración', tabIndividual: 'Individuo', tabDepartment: 'Departamento', tabGroup: 'Grupo',
+            subTabBasic: 'Info básica', subTabAssessment: 'Autoevaluación',
+            labelApiKey: 'DeepSeek API Key', apiKeyHint: 'Clave API usada localmente',
+            btnGenerate: 'Generar Plan', btnLoading: 'Generando...',
+            sdtTitle: 'SDT', sdtDesc: 'Autonomía·Competencia', corTitle: 'COR', corDesc: 'Inversión·Prevención', swotDesc: 'Fortalezas·Debilidades·Oportunidades·Amenazas',
+            reportTitle: 'Informe', placeholderTitle: 'Esperando', placeholderDesc: 'Seleccione y complete',
+            feature1: 'Ruta personalizada', feature2: 'Diagnóstico SWOT', feature3: 'Predicción ROI', feature4: 'Casos reales',
+            footer: 'Powered by DeepSeek AI', errApiKey: 'Ingrese su clave API', errInvalidKey: 'Clave inválida',
+            errRateLimit: 'Demasiadas solicitudes', errApiFail: 'Error API', errFormat: 'Formato inesperado', errNetwork: 'Error de red',
+            errNoInput: 'Complete al menos la info básica', successGenerated: '¡Informe generado!',
+            ind_labelPosition: 'Puesto', ind_placeholderPosition: 'Ej: Ingeniero de software...', ind_labelExperience: 'Experiencia',
+            ind_expOptions: 'Menos de 1 año,1-3 años,3-5 años,5-10 años,Más de 10 años',
+            ind_labelBottleneck: 'Cuello de botella', ind_placeholderBottleneck: 'Describa (deje vacío si inseguro)',
+            ind_labelGoal: 'Objetivo', ind_placeholderGoal: 'Ej: Calidad del código (deje vacío si inseguro)',
+            dep_labelDeptName: 'Departamento', dep_placeholderDeptName: 'Ej: I+D...', dep_labelIndustry: 'Sector',
+            dep_industryOptions: 'IT/Tecnología,Finanzas,Manufactura,Educación,Salud,Retail,Energía,Gobierno,Otro',
+            dep_labelDeptSize: 'Tamaño', dep_sizeOptions: '1-10,10-30,30-50,50-100,Más de 100',
+            dep_labelExpLevel: 'Nivel de experiencia', dep_expOptions: 'Junior,Mid-level,Senior,Mixto',
+            dep_labelChallenge: 'Desafíos', dep_placeholderChallenge: 'Describa (deje vacío si inseguro)',
+            dep_labelGoal: 'Objetivo', dep_placeholderGoal: 'Ej: Eficiencia (deje vacío si inseguro)',
+            grp_labelGroupType: 'Tipo de grupo', grp_groupTypeOptions: 'Nuevos,Gerentes,Dirección,Equipo transversal,Pasantes,Cambio de carrera,Graduados,Otro',
+            grp_labelGroupSize: 'Tamaño', grp_placeholderGroupSize: 'Número', grp_labelScope: 'Alcance',
+            grp_scopeOptions: 'Empresa,Departamental,Proyecto,Interdepartamental',
+            grp_labelProfile: 'Perfil común', grp_placeholderProfile: 'Ej: Falta de experiencia...',
+            grp_labelChallenge: 'Cuellos', grp_placeholderChallenge: 'Describa (deje vacío si inseguro)',
+            grp_labelGoal: 'Objetivo', grp_placeholderGoal: 'Ej: Autónomos en 3 meses (deje vacío si inseguro)',
+            labelCurrentStatus: 'Situación actual', placeholderCurrentStatus: 'Describa la situación...', hintCurrentStatus: 'Descripción detallada = análisis preciso',
+            swotToggle: 'SWOT adicional (opcional)', optionalTag: 'Opcional',
+            swotHint: 'El sistema genera SWOT automáticamente. Añada información aquí si lo desea',
+            swotS: 'S - Fortalezas', swotW: 'D - Debilidades', swotO: 'O - Oportunidades', swotT: 'A - Amenazas',
+            placeholderSwotS: 'Fortalezas...', placeholderSwotW: 'Debilidades...', placeholderSwotO: 'Oportunidades...', placeholderSwotT: 'Amenazas...',
+            ind_scale1Title: 'Autoevaluación de competencias', ind_scale1Desc: 'Evalúe su nivel',
+            ind_s1_1: 'Habilidades profesionales', ind_s1_2: 'Agilidad de aprendizaje', ind_s1_3: 'Comunicación', ind_s1_4: 'Resolución de problemas', ind_s1_5: 'Autogestión',
+            ind_scale2Title: 'Compromiso laboral', ind_scale2Desc: 'Evalúe su compromiso',
+            ind_s2_1: 'Satisfacción', ind_s2_2: 'Motivación', ind_s2_3: 'Logro', ind_s2_4: 'Oportunidades de crecimiento',
+            dep_scale1Title: 'Eficacia del equipo', dep_scale1Desc: 'Evalúe la eficacia',
+            dep_s1_1: 'Colaboración', dep_s1_2: 'Cultura de conocimiento', dep_s1_3: 'Decisión', dep_s1_4: 'Innovación', dep_s1_5: 'Coordinación',
+            dep_scale2Title: 'Salud del equipo', dep_scale2Desc: 'Evalúe la salud',
+            dep_s2_1: 'Seguridad psicológica', dep_s2_2: 'Alineación de objetivos', dep_s2_3: 'Recursos', dep_s2_4: 'Retención',
+            grp_scale1Title: 'Preparación del grupo', grp_scale1Desc: 'Evalúe la preparación',
+            grp_s1_1: 'Preparación de habilidades', grp_s1_2: 'Adaptación cultural', grp_s1_3: 'Claridad de roles', grp_s1_4: 'Mentoría',
+            grp_scale2Title: 'Cohesión del grupo', grp_scale2Desc: 'Evalúe la cohesión',
+            grp_s2_1: 'Visión compartida', grp_s2_2: 'Apoyo mutuo', grp_s2_3: 'Comunicación', grp_s2_4: 'Voluntad de aprender',
+            likert1: 'Muy bajo', likert2: 'Bajo', likert3: 'Medio', likert4: 'Alto', likert5: 'Muy alto',
+            systemPromptIndividual: 'Experto en formación. Genere SWOT automáticamente a partir de todas las entradas.',
+            systemPromptDepartment: 'Experto en desarrollo organizacional. Genere SWOT automáticamente.',
+            systemPromptGroup: 'Experto en formación grupal. Genere SWOT automáticamente.',
+            userPromptIndividual: 'Puesto: {position}\nExperiencia: {experience}\nCuello: {bottleneck}\nObjetivo: {goal}\nSituación: {currentStatus}\nCompetencias: {scale1}\nCompromiso: {scale2}\nSWOT: S={swotS} W={swotW} O={swotO} T={swotT}',
+            userPromptDepartment: 'Depto: {deptName}\nSector: {industry}\nTamaño: {deptSize}\nExperiencia: {expLevel}\nDesafíos: {challenge}\nObjetivo: {goal}\nSituación: {currentStatus}\nEficacia: {scale1}\nSalud: {scale2}\nSWOT: S={swotS} W={swotW} O={swotO} T={swotT}',
+            userPromptGroup: 'Tipo: {groupType}\nTamaño: {groupSize}\nAlcance: {scope}\nPerfil: {profile}\nCuellos: {challenge}\nObjetivo: {goal}\nSituación: {currentStatus}\nPreparación: {scale1}\nCohesión: {scale2}\nSWOT: S={swotS} W={swotW} O={swotO} T={swotT}',
+            docTitle: 'Motor de Análisis IA',
+            followupTitle: 'Seguimiento', followupHint: '¿Tiene preguntas sobre el informe? La IA responderá según el contexto',
+            followupPlaceholder: 'Ej: ¿Puede detallar los pasos de la fase 2?', followupBtn: 'Enviar',
+            followupEmpty: 'Ingrese su pregunta', followupLoading: 'Pensando...', followupPrefix: 'Pregunta', followupAnswerPrefix: 'Respuesta',
+            authWelcome: 'Bienvenido', authLoginHint: 'Inicie sesión para usar el motor',
+            authLogin: 'Iniciar sesión', authRegister: 'Registrarse', authEmail: 'Correo electrónico',
+            authEmailPlaceholder: 'Ingrese su correo', authVerifyCode: 'Código de verificación',
+            authCodePlaceholder: 'Código de 6 dígitos', authSendCode: 'Enviar código',
+            authPassword: 'Contraseña', authPasswordPlaceholder: 'Ingrese contraseña (mín. 6)',
+            authConfirmPassword: 'Confirmar', authConfirmPlaceholder: 'Reingrese la contraseña',
+            authLater: 'Más tarde', authProcessing: 'Procesando...',
+            authErrFill: 'Complete todos los campos', authErrCode: 'Ingrese el código de 6 dígitos',
+            authErrPassword: 'Las contraseñas no coinciden', authErrEmail: 'Ingrese un correo válido',
+            authRegisterHint: 'Cree una cuenta, 5 análisis gratis/día',
+            authCodeSent: 'Código enviado a su correo', authCodeCooldown: 's para reenviar',
+            upgradeTitle: 'Mejorar plan', upgradeHint: 'Desbloquee más análisis',
+            upgradePayPer: 'Pago por uso', upgradePayPerDesc: '¥1 = 10 usos',
+            upgradeMonthly: 'Plan mensual', upgradeMonthlyDesc: '¥20/mes Ilimitado',
+            upgradePayHint: 'Pague con los métodos abajo, luego contacte al admin:',
+            upgradeAlipay: 'Alipay', upgradeWechat: 'WeChat Pay'
+        }
+    };
+
+    function t(key) { return (translations[currentLang] && translations[currentLang][key]) || key; }
+
+    function setLanguage(lang) {
+        if (!translations[lang]) return;
+        currentLang = lang;
+        localStorage.setItem('appLanguage', lang);
+        document.documentElement.lang = lang;
+        document.querySelectorAll('[data-i18n]').forEach(function(el) {
+            var key = el.getAttribute('data-i18n');
+            if (translations[lang][key] !== undefined) el.innerHTML = translations[lang][key];
+        });
+        document.querySelectorAll('[data-i18n-placeholder]').forEach(function(el) {
+            var key = el.getAttribute('data-i18n-placeholder');
+            if (translations[lang][key] !== undefined) el.placeholder = translations[lang][key];
+        });
+        document.title = translations[lang].docTitle || translations[lang].pageTitle;
+        var langSelector = document.getElementById('langSelector');
+        if (langSelector) langSelector.value = lang;
+        var btnText = document.getElementById('btnText');
+        var generateBtn = document.getElementById('generateBtn');
+        if (generateBtn && !generateBtn.disabled) btnText.textContent = translations[lang].btnGenerate;
+        renderBasicFields(currentCategory);
+        renderAssessmentFields(currentCategory);
+    }
+
+    function buildSelectOptions(optionsStr) {
+        var opts = optionsStr.split(',');
+        var html = '<option value="" disabled selected style="color:#94a3b8">--</option>';
+        for (var i = 0; i < opts.length; i++) html += '<option value="' + opts[i].trim() + '">' + opts[i].trim() + '</option>';
+        return html;
+    }
+
+    function renderLikertScale(scaleKey, items) {
+        var html = '<div class="scale-title"><i class="fas fa-chart-bar text-blue-600"></i>' + t(scaleKey + 'Title') + '</div>';
+        html += '<p class="form-hint mb-3">' + t(scaleKey + 'Desc') + '</p>';
+        for (var i = 0; i < items.length; i++) {
+            var itemKey = scaleKey + '_' + (i + 1);
+            var savedVal = likertData[itemKey] || 0;
+            html += '<div class="likert-row">';
+            html += '<div class="likert-label">' + t(itemKey) + '</div>';
+            html += '<div class="likert-options">';
+            for (var v = 1; v <= 5; v++) {
+                var selClass = savedVal === v ? ' selected' : '';
+                html += '<button type="button" class="likert-btn' + selClass + '" data-item="' + itemKey + '" data-value="' + v + '" onclick="setLikert(\'' + itemKey + '\',' + v + ',this)">' + v + '</button>';
+            }
+            html += '</div></div>';
+        }
+        html += '<div class="likert-scale-labels"><span>' + t('likert1') + '</span><span>' + t('likert2') + '</span><span>' + t('likert3') + '</span><span>' + t('likert4') + '</span><span>' + t('likert5') + '</span></div>';
+        return html;
+    }
+
+    function setLikert(itemKey, value, btn) {
+        likertData[itemKey] = value;
+        var row = btn.parentElement;
+        row.querySelectorAll('.likert-btn').forEach(function(b) { b.classList.remove('selected'); });
+        btn.classList.add('selected');
+    }
+
+    function getLikertSummary(prefix) {
+        var items = [];
+        var vals = [];
+        for (var key in likertData) {
+            if (key.indexOf(prefix) === 0) {
+                items.push(t(key) + ': ' + likertData[key] + '/5');
+                vals.push(likertData[key]);
+            }
+        }
+        if (vals.length === 0) return '未填写';
+        var avg = (vals.reduce(function(a, b) { return a + b; }, 0) / vals.length).toFixed(1);
+        return items.join(', ') + ' (平均: ' + avg + '/5)';
+    }
+
+    function renderBasicFields(category) {
+        var c = document.getElementById('basicFieldsSection');
+        var html = '';
+        if (category === 'individual') {
+            html += '<div class="field-group"><label class="form-label"><i class="fas fa-briefcase mr-1 text-blue-600"></i>' + t('ind_labelPosition') + '</label><input type="text" id="field_position" class="form-input" placeholder="' + t('ind_placeholderPosition') + '"></div>';
+            html += '<div class="field-group"><label class="form-label"><i class="fas fa-clock mr-1 text-blue-600"></i>' + t('ind_labelExperience') + '</label><select id="field_experience" class="form-select">' + buildSelectOptions(t('ind_expOptions')) + '</select></div>';
+            html += '<div class="field-group"><label class="form-label"><i class="fas fa-exclamation-triangle mr-1 text-amber-600"></i>' + t('ind_labelBottleneck') + '<span class="optional-tag">(' + t('optionalTag') + ')</span></label><textarea id="field_bottleneck" rows="3" class="form-input" style="resize:none" placeholder="' + t('ind_placeholderBottleneck') + '"></textarea></div>';
+            html += '<div class="field-group"><label class="form-label"><i class="fas fa-bullseye mr-1 text-emerald-600"></i>' + t('ind_labelGoal') + '<span class="optional-tag">(' + t('optionalTag') + ')</span></label><input type="text" id="field_goal" class="form-input" placeholder="' + t('ind_placeholderGoal') + '"></div>';
+        } else if (category === 'department') {
+            html += '<div class="field-group"><label class="form-label"><i class="fas fa-building mr-1 text-blue-600"></i>' + t('dep_labelDeptName') + '</label><input type="text" id="field_deptName" class="form-input" placeholder="' + t('dep_placeholderDeptName') + '"></div>';
+            html += '<div class="grid grid-cols-2 gap-3"><div class="field-group"><label class="form-label"><i class="fas fa-industry mr-1 text-blue-600"></i>' + t('dep_labelIndustry') + '</label><select id="field_industry" class="form-select">' + buildSelectOptions(t('dep_industryOptions')) + '</select></div>';
+            html += '<div class="field-group"><label class="form-label"><i class="fas fa-users mr-1 text-blue-600"></i>' + t('dep_labelDeptSize') + '</label><select id="field_deptSize" class="form-select">' + buildSelectOptions(t('dep_sizeOptions')) + '</select></div></div>';
+            html += '<div class="field-group"><label class="form-label"><i class="fas fa-signal mr-1 text-blue-600"></i>' + t('dep_labelExpLevel') + '</label><select id="field_expLevel" class="form-select">' + buildSelectOptions(t('dep_expOptions')) + '</select></div>';
+            html += '<div class="field-group"><label class="form-label"><i class="fas fa-exclamation-triangle mr-1 text-amber-600"></i>' + t('dep_labelChallenge') + '<span class="optional-tag">(' + t('optionalTag') + ')</span></label><textarea id="field_challenge" rows="3" class="form-input" style="resize:none" placeholder="' + t('dep_placeholderChallenge') + '"></textarea></div>';
+            html += '<div class="field-group"><label class="form-label"><i class="fas fa-bullseye mr-1 text-emerald-600"></i>' + t('dep_labelGoal') + '<span class="optional-tag">(' + t('optionalTag') + ')</span></label><input type="text" id="field_goal" class="form-input" placeholder="' + t('dep_placeholderGoal') + '"></div>';
+        } else if (category === 'group') {
+            html += '<div class="grid grid-cols-2 gap-3"><div class="field-group"><label class="form-label"><i class="fas fa-user-tag mr-1 text-violet-600"></i>' + t('grp_labelGroupType') + '</label><select id="field_groupType" class="form-select">' + buildSelectOptions(t('grp_groupTypeOptions')) + '</select></div>';
+            html += '<div class="field-group"><label class="form-label"><i class="fas fa-users mr-1 text-violet-600"></i>' + t('grp_labelGroupSize') + '</label><input type="number" id="field_groupSize" class="form-input" min="1" placeholder="' + t('grp_placeholderGroupSize') + '"></div></div>';
+            html += '<div class="field-group"><label class="form-label"><i class="fas fa-sitemap mr-1 text-violet-600"></i>' + t('grp_labelScope') + '</label><select id="field_scope" class="form-select">' + buildSelectOptions(t('grp_scopeOptions')) + '</select></div>';
+            html += '<div class="field-group"><label class="form-label"><i class="fas fa-id-badge mr-1 text-violet-600"></i>' + t('grp_labelProfile') + '</label><textarea id="field_profile" rows="3" class="form-input" style="resize:none" placeholder="' + t('grp_placeholderProfile') + '"></textarea></div>';
+            html += '<div class="field-group"><label class="form-label"><i class="fas fa-exclamation-triangle mr-1 text-amber-600"></i>' + t('grp_labelChallenge') + '<span class="optional-tag">(' + t('optionalTag') + ')</span></label><textarea id="field_challenge" rows="3" class="form-input" style="resize:none" placeholder="' + t('grp_placeholderChallenge') + '"></textarea></div>';
+            html += '<div class="field-group"><label class="form-label"><i class="fas fa-bullseye mr-1 text-emerald-600"></i>' + t('grp_labelGoal') + '<span class="optional-tag">(' + t('optionalTag') + ')</span></label><input type="text" id="field_goal" class="form-input" placeholder="' + t('grp_placeholderGoal') + '"></div>';
+        }
+        c.innerHTML = html;
+    }
+
+    function renderAssessmentFields(category) {
+        var c = document.getElementById('assessmentFieldsSection');
+        var html = '';
+        html += '<div class="field-group"><label class="form-label"><i class="fas fa-clipboard-list mr-1 text-blue-600"></i>' + t('labelCurrentStatus') + '</label><textarea id="currentStatus" rows="3" class="form-input" style="resize:none" data-i18n-placeholder="placeholderCurrentStatus" placeholder="' + t('placeholderCurrentStatus') + '"></textarea><p class="form-hint">' + t('hintCurrentStatus') + '</p></div>';
+        html += '<div class="section-divider"></div>';
+        if (category === 'individual') {
+            html += '<div class="mb-4">' + renderLikertScale('ind_s1', ['ind_s1_1','ind_s1_2','ind_s1_3','ind_s1_4','ind_s1_5']) + '</div>';
+            html += '<div class="section-divider"></div>';
+            html += '<div class="mb-4">' + renderLikertScale('ind_s2', ['ind_s2_1','ind_s2_2','ind_s2_3','ind_s2_4']) + '</div>';
+        } else if (category === 'department') {
+            html += '<div class="mb-4">' + renderLikertScale('dep_s1', ['dep_s1_1','dep_s1_2','dep_s1_3','dep_s1_4','dep_s1_5']) + '</div>';
+            html += '<div class="section-divider"></div>';
+            html += '<div class="mb-4">' + renderLikertScale('dep_s2', ['dep_s2_1','dep_s2_2','dep_s2_3','dep_s2_4']) + '</div>';
+        } else if (category === 'group') {
+            html += '<div class="mb-4">' + renderLikertScale('grp_s1', ['grp_s1_1','grp_s1_2','grp_s1_3','grp_s1_4']) + '</div>';
+            html += '<div class="section-divider"></div>';
+            html += '<div class="mb-4">' + renderLikertScale('grp_s2', ['grp_s2_1','grp_s2_2','grp_s2_3','grp_s2_4']) + '</div>';
+        }
+        html += '<div class="section-divider"></div>';
+        html += '<div class="mb-4"><div class="collapse-toggle flex items-center justify-between py-2 px-3 bg-slate-50 rounded-xl border border-slate-200" onclick="toggleSwot()"><div class="flex items-center gap-2"><i class="fas fa-th-large text-violet-600"></i><span class="text-sm font-semibold text-slate-700">' + t('swotToggle') + '</span><span class="optional-tag">' + t('optionalTag') + '</span></div><i id="swotArrow" class="fas fa-chevron-down text-slate-400 text-xs transition-transform duration-300"></i></div>';
+        html += '<div id="swotSection" class="collapse-content mt-3"><div class="info-banner mb-3"><i class="fas fa-lightbulb"></i><span>' + t('swotHint') + '</span></div>';
+        html += '<div class="swot-grid"><div class="swot-card strengths"><div class="swot-label"><i class="fas fa-arrow-up"></i><span>' + t('swotS') + '</span></div><textarea id="swotStrengths" rows="2" placeholder="' + t('placeholderSwotS') + '"></textarea></div>';
+        html += '<div class="swot-card weaknesses"><div class="swot-label"><i class="fas fa-arrow-down"></i><span>' + t('swotW') + '</span></div><textarea id="swotWeaknesses" rows="2" placeholder="' + t('placeholderSwotW') + '"></textarea></div>';
+        html += '<div class="swot-card opportunities"><div class="swot-label"><i class="fas fa-external-link-alt"></i><span>' + t('swotO') + '</span></div><textarea id="swotOpportunities" rows="2" placeholder="' + t('placeholderSwotO') + '"></textarea></div>';
+        html += '<div class="swot-card threats"><div class="swot-label"><i class="fas fa-shield-alt"></i><span>' + t('swotT') + '</span></div><textarea id="swotThreats" rows="2" placeholder="' + t('placeholderSwotT') + '"></textarea></div></div></div></div>';
+        c.innerHTML = html;
+    }
+
+    function switchCategory(category) {
+        currentCategory = category;
+        likertData = {};
+        conversationHistory = [];
+        document.querySelectorAll('.category-tab').forEach(function(tab) {
+            tab.classList.remove('active');
+            if (tab.getAttribute('data-category') === category) tab.classList.add('active');
+        });
+        renderBasicFields(category);
+        renderAssessmentFields(category);
+        switchSubTab('basic');
+        document.getElementById('followupSection').classList.add('hidden');
+    }
+
+    function switchSubTab(subtab) {
+        currentSubTab = subtab;
+        document.querySelectorAll('.sub-tab').forEach(function(tab) {
+            tab.classList.remove('active');
+            if (tab.getAttribute('data-subtab') === subtab) tab.classList.add('active');
+        });
+        var basicSection = document.getElementById('basicFieldsSection');
+        var assessmentSection = document.getElementById('assessmentFieldsSection');
+        if (subtab === 'basic') {
+            basicSection.style.display = 'block';
+            assessmentSection.style.display = 'none';
+        } else {
+            basicSection.style.display = 'none';
+            assessmentSection.style.display = 'block';
+        }
+    }
+
+    function toggleSwot() {
+        var section = document.getElementById('swotSection');
+        var arrow = document.getElementById('swotArrow');
+        section.classList.toggle('open');
+        arrow.style.transform = section.classList.contains('open') ? 'rotate(180deg)' : 'rotate(0deg)';
+    }
+
+    function showToast(message, type) {
+        type = type || 'info';
+        var toast = document.getElementById('toast');
+        var toastIcon = document.getElementById('toastIcon');
+        var toastMessage = document.getElementById('toastMessage');
+        toastMessage.textContent = message;
+        if (type === 'error') toastIcon.className = 'fas fa-exclamation-circle text-lg text-red-500';
+        else if (type === 'success') toastIcon.className = 'fas fa-check-circle text-lg text-emerald-500';
+        else toastIcon.className = 'fas fa-info-circle text-lg text-blue-500';
+        toast.style.transform = 'translateX(0)';
+        setTimeout(function() { toast.style.transform = 'translateX(120%)'; }, 3000);
+    }
+
+    function setLoading(isLoading) {
+        var generateBtn = document.getElementById('generateBtn');
+        var btnText = document.getElementById('btnText');
+        var btnSpinner = document.getElementById('btnSpinner');
+        if (isLoading) { generateBtn.disabled = true; btnText.textContent = t('btnLoading'); btnSpinner.classList.remove('hidden'); }
+        else { generateBtn.disabled = false; btnText.textContent = t('btnGenerate'); btnSpinner.classList.add('hidden'); }
+    }
+
+    function parseMarkdown(text) {
+        var html = text.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>').replace(/\*(.*?)\*/g, '<em>$1</em>')
+            .replace(/^#### (.*$)/gim, '<h4>$1</h4>').replace(/^### (.*$)/gim, '<h3>$1</h3>')
+            .replace(/^## (.*$)/gim, '<h2>$1</h2>').replace(/^# (.*$)/gim, '<h1>$1</h1>');
+        var lines = html.split('\n');
+        var inUl = false, inOl = false, result = [];
+        for (var i = 0; i < lines.length; i++) {
+            var line = lines[i];
+            if (line.match(/^[-*] /)) { if (inOl) { result.push('</ol>'); inOl = false; } if (!inUl) { result.push('<ul>'); inUl = true; } result.push('<li>' + line.replace(/^[-*] /, '') + '</li>'); }
+            else if (line.match(/^\d+\. /)) { if (inUl) { result.push('</ul>'); inUl = false; } if (!inOl) { result.push('<ol>'); inOl = true; } result.push('<li>' + line.replace(/^\d+\. /, '') + '</li>'); }
+            else { if (inUl) { result.push('</ul>'); inUl = false; } if (inOl) { result.push('</ol>'); inOl = false; } if (line.trim()) result.push('<p>' + line + '</p>'); }
+        }
+        if (inUl) result.push('</ul>');
+        if (inOl) result.push('</ol>');
+        return result.join('');
+    }
+
+    function getFieldValue(id) { var el = document.getElementById(id); return el ? el.value.trim() : ''; }
+
+    document.addEventListener('DOMContentLoaded', function() {
+        var form = document.getElementById('configForm');
+        var placeholder = document.getElementById('placeholder');
+        var reportContent = document.getElementById('reportContent');
+        var langSelector = document.getElementById('langSelector');
+        setLanguage(currentLang);
+        renderBasicFields(currentCategory);
+        renderAssessmentFields(currentCategory);
+        langSelector.addEventListener('change', function() { setLanguage(this.value); });
+
+        form.addEventListener('submit', async function(e) {
+            e.preventDefault();
+            if (!authToken) { showLoginModal(); return; }
+
+            var currentStatus = getFieldValue('currentStatus');
+            var swotS = getFieldValue('swotStrengths');
+            var swotW = getFieldValue('swotWeaknesses');
+            var swotO = getFieldValue('swotOpportunities');
+            var swotT = getFieldValue('swotThreats');
+            var hasSwot = swotS || swotW || swotO || swotT;
+            var systemPrompt = '', userPrompt = '', inputSummary = '';
+
+            if (currentCategory === 'individual') {
+                var position = getFieldValue('field_position');
+                var experience = getFieldValue('field_experience');
+                var bottleneck = getFieldValue('field_bottleneck');
+                var goal = getFieldValue('field_goal');
+                if (!currentStatus && !hasSwot && !bottleneck && !goal && Object.keys(likertData).length === 0) { showToast(t('errNoInput'), 'error'); return; }
+                systemPrompt = t('systemPromptIndividual');
+                userPrompt = t('userPromptIndividual')
+                    .replace('{position}', position || '未指定').replace('{experience}', experience || '未指定')
+                    .replace('{bottleneck}', bottleneck || '未明确指出，请根据现状和量表自动分析推断')
+                    .replace('{goal}', goal || '未明确指出，请根据现状和量表自动分析推断')
+                    .replace('{currentStatus}', currentStatus || '未提供')
+                    .replace('{scale1}', getLikertSummary('ind_s1_')).replace('{scale2}', getLikertSummary('ind_s2_'))
+                    .replace('{swotS}', swotS || '未提供').replace('{swotW}', swotW || '未提供')
+                    .replace('{swotO}', swotO || '未提供').replace('{swotT}', swotT || '未提供');
+                inputSummary = (position || '') + ' | ' + (experience || '') + ' | ' + (bottleneck || goal || '').substring(0, 50);
+            } else if (currentCategory === 'department') {
+                var deptName = getFieldValue('field_deptName');
+                var industry = getFieldValue('field_industry');
+                var deptSize = getFieldValue('field_deptSize');
+                var expLevel = getFieldValue('field_expLevel');
+                var challenge = getFieldValue('field_challenge');
+                var goal = getFieldValue('field_goal');
+                if (!currentStatus && !hasSwot && !challenge && !goal && Object.keys(likertData).length === 0) { showToast(t('errNoInput'), 'error'); return; }
+                systemPrompt = t('systemPromptDepartment');
+                userPrompt = t('userPromptDepartment')
+                    .replace('{deptName}', deptName || '未指定').replace('{industry}', industry || '未指定')
+                    .replace('{deptSize}', deptSize || '未指定').replace('{expLevel}', expLevel || '未指定')
+                    .replace('{challenge}', challenge || '未明确指出，请根据现状和量表自动分析推断')
+                    .replace('{goal}', goal || '未明确指出，请根据现状和量表自动分析推断')
+                    .replace('{currentStatus}', currentStatus || '未提供')
+                    .replace('{scale1}', getLikertSummary('dep_s1_')).replace('{scale2}', getLikertSummary('dep_s2_'))
+                    .replace('{swotS}', swotS || '未提供').replace('{swotW}', swotW || '未提供')
+                    .replace('{swotO}', swotO || '未提供').replace('{swotT}', swotT || '未提供');
+                inputSummary = (deptName || '') + ' | ' + (industry || '') + ' | ' + (challenge || goal || '').substring(0, 50);
+            } else if (currentCategory === 'group') {
+                var groupType = getFieldValue('field_groupType');
+                var groupSize = getFieldValue('field_groupSize');
+                var scope = getFieldValue('field_scope');
+                var profile = getFieldValue('field_profile');
+                var challenge = getFieldValue('field_challenge');
+                var goal = getFieldValue('field_goal');
+                if (!currentStatus && !hasSwot && !challenge && !goal && Object.keys(likertData).length === 0) { showToast(t('errNoInput'), 'error'); return; }
+                systemPrompt = t('systemPromptGroup');
+                userPrompt = t('userPromptGroup')
+                    .replace('{groupType}', groupType || '未指定').replace('{groupSize}', groupSize || '未指定')
+                    .replace('{scope}', scope || '未指定').replace('{profile}', profile || '未提供')
+                    .replace('{challenge}', challenge || '未明确指出，请根据现状和量表自动分析推断')
+                    .replace('{goal}', goal || '未明确指出，请根据现状和量表自动分析推断')
+                    .replace('{currentStatus}', currentStatus || '未提供')
+                    .replace('{scale1}', getLikertSummary('grp_s1_')).replace('{scale2}', getLikertSummary('grp_s2_'))
+                    .replace('{swotS}', swotS || '未提供').replace('{swotW}', swotW || '未提供')
+                    .replace('{swotO}', swotO || '未提供').replace('{swotT}', swotT || '未提供');
+                inputSummary = (groupType || '') + ' | ' + (scope || '') + ' | ' + (challenge || goal || '').substring(0, 50);
+            }
+
+            setLoading(true);
+            try {
+                var response = await fetch(API_BASE + '/api/generate', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + authToken },
+                    body: JSON.stringify({ systemPrompt: systemPrompt, userPrompt: userPrompt, category: currentCategory, inputSummary: inputSummary })
+                });
+                if (response.status === 401) { authToken = null; localStorage.removeItem('authToken'); currentUser = null; updateAuthUI(); showLoginModal(); setLoading(false); return; }
+                if (response.status === 429) { showToast('今日免费额度已用完，请充值或明天再来', 'error'); setLoading(false); return; }
+                if (!response.ok) { var errD = await response.json().catch(function() { return {}; }); throw new Error(errD.error || t('errApiFail')); }
+                var data = await response.json();
+                if (data.content) {
+                    var content = data.content;
+                    placeholder.classList.add('hidden');
+                    reportContent.classList.remove('hidden');
+                    reportContent.innerHTML = parseMarkdown(content);
+                    reportContent.classList.add('fade-in');
+                    document.getElementById('reportArea').scrollTop = 0;
+                    conversationHistory = [
+                        { role: 'system', content: systemPrompt },
+                        { role: 'user', content: userPrompt },
+                        { role: 'assistant', content: content }
+                    ];
+                    document.getElementById('followupSection').classList.remove('hidden');
+                    document.getElementById('historyPanel').classList.add('hidden');
+                    showToast(t('successGenerated'), 'success');
+                    refreshUserInfo();
+                } else { throw new Error(t('errFormat')); }
+            } catch (error) { console.error('Error:', error); showToast(error.message || t('errNetwork'), 'error'); }
+            finally { setLoading(false); }
+        });
+    });
+
+    async function submitFollowup() {
+        var input = document.getElementById('followupInput');
+        var question = input.value.trim();
+        if (!question) { showToast(t('followupEmpty'), 'error'); return; }
+        if (conversationHistory.length === 0) { showToast(t('errNoInput'), 'error'); return; }
+        if (!authToken) { showLoginModal(); return; }
+
+        var reportContent = document.getElementById('reportContent');
+        var reportArea = document.getElementById('reportArea');
+        var followupBtn = document.getElementById('followupBtnEl');
+
+        var qBlock = document.createElement('div');
+        qBlock.className = 'fade-in';
+        qBlock.style.cssText = 'margin-top:20px;padding:14px 16px;background:#eff6ff;border:1px solid #bfdbfe;border-radius:12px;';
+        qBlock.innerHTML = '<div style="display:flex;align-items:center;gap:8px;margin-bottom:6px;"><i class="fas fa-user" style="color:#1d4ed8;font-size:12px;"></i><span style="font-size:12px;font-weight:700;color:#1d4ed8;">' + t('followupPrefix') + '</span></div><p style="font-size:14px;color:#1e40af;font-weight:500;">' + question.replace(/</g, '&lt;').replace(/>/g, '&gt;') + '</p>';
+        reportContent.appendChild(qBlock);
+
+        var aBlock = document.createElement('div');
+        aBlock.className = 'fade-in';
+        aBlock.style.cssText = 'margin-top:12px;padding:14px 16px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;';
+        aBlock.innerHTML = '<div style="display:flex;align-items:center;gap:8px;margin-bottom:8px;"><i class="fas fa-robot" style="color:#7c3aed;font-size:12px;"></i><span style="font-size:12px;font-weight:700;color:#7c3aed;">' + t('followupAnswerPrefix') + '</span><span id="followupSpinner" class="spinner" style="width:14px;height:14px;border-width:2px;border-color:rgba(124,58,237,0.2);border-top-color:#7c3aed;"></span></div><div id="followupAnswerText" style="font-size:14px;color:#1f2937;line-height:1.8;"></div>';
+        reportContent.appendChild(aBlock);
+        reportArea.scrollTop = reportArea.scrollHeight;
+
+        input.value = '';
+        followupBtn.disabled = true;
+        followupBtn.style.opacity = '0.6';
+
+        conversationHistory.push({ role: 'user', content: question });
+
+        try {
+            var response = await fetch(API_BASE + '/api/followup', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + authToken },
+                body: JSON.stringify({ messages: conversationHistory })
+            });
+            if (response.status === 401) { authToken = null; localStorage.removeItem('authToken'); currentUser = null; updateAuthUI(); showLoginModal(); return; }
+            if (!response.ok) { var errD = await response.json().catch(function() { return {}; }); throw new Error(errD.error || t('errApiFail')); }
+            var data = await response.json();
+            if (data.content) {
+                var answer = data.content;
+                conversationHistory.push({ role: 'assistant', content: answer });
+                var answerText = document.getElementById('followupAnswerText');
+                var spinner = document.getElementById('followupSpinner');
+                if (spinner) spinner.style.display = 'none';
+                answerText.innerHTML = parseMarkdown(answer);
+                reportArea.scrollTop = reportArea.scrollHeight;
+            } else { throw new Error(t('errFormat')); }
+        } catch (error) {
+            console.error('Follow-up Error:', error);
+            var answerText = document.getElementById('followupAnswerText');
+            var spinner = document.getElementById('followupSpinner');
+            if (spinner) spinner.style.display = 'none';
+            if (answerText) answerText.innerHTML = '<p style="color:#dc2626;">' + (error.message || t('errNetwork')) + '</p>';
+            conversationHistory.pop();
+            showToast(error.message || t('errNetwork'), 'error');
+        } finally {
+            followupBtn.disabled = false;
+            followupBtn.style.opacity = '1';
+        }
+    }
+
+    document.addEventListener('DOMContentLoaded', function() {
+        document.getElementById('followupInput').addEventListener('keydown', function(e) {
+            if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); submitFollowup(); }
+        });
+        document.getElementById('authPassword').addEventListener('keydown', function(e) {
+            if (e.key === 'Enter') { e.preventDefault(); submitAuth(); }
+        });
+        if (authToken) { refreshUserInfo(); }
+    });
+
+    function showLoginModal() {
+        document.getElementById('loginModal').classList.remove('hidden');
+        switchAuthTab('login');
+    }
+    function hideLoginModal() { document.getElementById('loginModal').classList.add('hidden'); }
+    function showUpgradeModal() { document.getElementById('upgradeModal').classList.remove('hidden'); }
+    function hideUpgradeModal() { document.getElementById('upgradeModal').classList.add('hidden'); }
+
+    function switchAuthTab(mode) {
+        authMode = mode;
+        document.getElementById('tabLogin').classList.toggle('active', mode === 'login');
+        document.getElementById('tabRegister').classList.toggle('active', mode === 'register');
+        document.getElementById('modalTitle').textContent = mode === 'login' ? t('authWelcome') : t('authRegister');
+        document.getElementById('modalSubtitle').textContent = mode === 'login' ? t('authLoginHint') : t('authRegisterHint');
+        document.getElementById('authSubmitBtn').textContent = mode === 'login' ? t('authLogin') : t('authRegister');
+        document.getElementById('verifyCodeRow').classList.toggle('hidden', mode !== 'register');
+        document.getElementById('confirmPasswordRow').classList.toggle('hidden', mode !== 'register');
+        document.getElementById('authError').classList.add('hidden');
+    }
+
+    var codeCooldown = 0;
+    var codeTimer = null;
+
+    async function sendVerifyCode() {
+        var email = document.getElementById('authEmail').value.trim();
+        var errEl = document.getElementById('authError');
+        if (!email || !email.includes('@')) { errEl.textContent = t('authErrEmail'); errEl.classList.remove('hidden'); return; }
+        if (codeCooldown > 0) return;
+
+        var btn = document.getElementById('sendCodeBtn');
+        btn.disabled = true;
+
+        try {
+            var response = await fetch(API_BASE + '/api/send-code', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ email: email })
+            });
+            var data = await response.json();
+            if (!response.ok) { errEl.textContent = data.error || '发送失败'; errEl.classList.remove('hidden'); btn.disabled = false; return; }
+            showToast(t('authCodeSent'), 'success');
+            codeCooldown = 60;
+            btn.textContent = codeCooldown + t('authCodeCooldown');
+            codeTimer = setInterval(function() {
+                codeCooldown--;
+                if (codeCooldown <= 0) { clearInterval(codeTimer); btn.textContent = t('authSendCode'); btn.disabled = false; }
+                else { btn.textContent = codeCooldown + t('authCodeCooldown'); }
+            }, 1000);
+        } catch (e) { errEl.textContent = '网络错误'; errEl.classList.remove('hidden'); btn.disabled = false; }
+    }
+
+    async function submitAuth() {
+        var email = document.getElementById('authEmail').value.trim();
+        var password = document.getElementById('authPassword').value.trim();
+        var errEl = document.getElementById('authError');
+        if (!email || !password) { errEl.textContent = t('authErrFill'); errEl.classList.remove('hidden'); return; }
+        if (!email.includes('@')) { errEl.textContent = t('authErrEmail'); errEl.classList.remove('hidden'); return; }
+
+        if (authMode === 'register') {
+            var code = document.getElementById('authVerifyCode').value.trim();
+            var confirmPwd = document.getElementById('authConfirmPassword').value.trim();
+            if (!code || code.length !== 6) { errEl.textContent = t('authErrCode'); errEl.classList.remove('hidden'); return; }
+            if (password !== confirmPwd) { errEl.textContent = t('authErrPassword'); errEl.classList.remove('hidden'); return; }
+        }
+
+        var btn = document.getElementById('authSubmitBtn');
+        btn.disabled = true; btn.textContent = t('authProcessing');
+        try {
+            var body = { email: email, password: password };
+            if (authMode === 'register') { body.code = document.getElementById('authVerifyCode').value.trim(); }
+            var response = await fetch(API_BASE + '/api/' + authMode, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(body)
+            });
+            var data = await response.json();
+            if (!response.ok) { errEl.textContent = data.error || '操作失败'; errEl.classList.remove('hidden'); return; }
+            authToken = data.token;
+            localStorage.setItem('authToken', authToken);
+            currentUser = data.user;
+            updateAuthUI();
+            hideLoginModal();
+            showToast('欢迎，' + (currentUser.username || currentUser.email) + '！', 'success');
+        } catch (e) { errEl.textContent = '网络错误，请检查后端服务是否启动'; errEl.classList.remove('hidden'); }
+        finally { btn.disabled = false; btn.textContent = authMode === 'login' ? t('authLogin') : t('authRegister'); }
+    }
+
+    function logout() {
+        authToken = null; currentUser = null; conversationHistory = [];
+        localStorage.removeItem('authToken');
+        updateAuthUI();
+        showToast('已退出登录', 'info');
+    }
+
+    function updateAuthUI() {
+        var loginBtn = document.getElementById('loginBtn');
+        var userBar = document.getElementById('userBar');
+        var historyToggle = document.getElementById('historyToggle');
+        if (authToken && currentUser) {
+            loginBtn.classList.add('hidden');
+            userBar.classList.remove('hidden');
+            historyToggle.classList.remove('hidden');
+            document.getElementById('userAvatar').textContent = (currentUser.username || currentUser.email || 'U').charAt(0).toUpperCase();
+            document.getElementById('userName').textContent = currentUser.username || currentUser.email;
+            updateQuotaDisplay(currentUser);
+        } else {
+            loginBtn.classList.remove('hidden');
+            userBar.classList.add('hidden');
+            historyToggle.classList.add('hidden');
+        }
+    }
+
+    function updateQuotaDisplay(user) {
+        var quotaEl = document.getElementById('userQuota');
+        var remaining = user.remaining;
+        var plan = user.plan_type;
+        var dotClass = remaining > 2 ? 'free' : (remaining > 0 ? 'low' : 'out');
+        if (plan === 'monthly') {
+            quotaEl.innerHTML = '<span class="quota-dot free"></span>月度会员·无限次';
+        } else if (user.paid_credits > 0) {
+            quotaEl.innerHTML = '<span class="quota-dot free"></span>付费余额 ' + user.paid_credits + ' 次 <a href="javascript:showUpgradeModal()" class="text-blue-500 hover:underline ml-1">充值</a>';
+        } else {
+            quotaEl.innerHTML = '<span class="quota-dot ' + dotClass + '"></span>今日剩余 ' + remaining + '/' + user.limit + ' 次 <a href="javascript:showUpgradeModal()" class="text-blue-500 hover:underline ml-1">充值</a>';
+        }
+    }
+
+    async function refreshUserInfo() {
+        if (!authToken) return;
+        try {
+            var response = await fetch(API_BASE + '/api/user', { headers: { 'Authorization': 'Bearer ' + authToken } });
+            if (response.ok) { currentUser = await response.json(); updateAuthUI(); }
+            else if (response.status === 401) { authToken = null; localStorage.removeItem('authToken'); currentUser = null; updateAuthUI(); }
+        } catch (e) {}
+    }
+
+    async function toggleHistory() {
+        var panel = document.getElementById('historyPanel');
+        var reportContent = document.getElementById('reportContent');
+        var placeholder = document.getElementById('placeholder');
+        var followup = document.getElementById('followupSection');
+        if (panel.classList.contains('hidden')) {
+            panel.classList.remove('hidden');
+            reportContent.classList.add('hidden');
+            placeholder.classList.add('hidden');
+            followup.classList.add('hidden');
+            await loadHistory();
+        } else {
+            panel.classList.add('hidden');
+            if (conversationHistory.length > 0) reportContent.classList.remove('hidden');
+            else placeholder.classList.remove('hidden');
+        }
+    }
+
+    async function loadHistory() {
+        var listEl = document.getElementById('historyList');
+        listEl.innerHTML = '<p class="text-center text-slate-400 py-8">加载中...</p>';
+        try {
+            var response = await fetch(API_BASE + '/api/history', { headers: { 'Authorization': 'Bearer ' + authToken } });
+            if (!response.ok) { listEl.innerHTML = '<p class="text-center text-red-400 py-8">加载失败</p>'; return; }
+            var list = await response.json();
+            if (list.length === 0) { listEl.innerHTML = '<p class="text-center text-slate-400 py-8">暂无历史记录</p>'; return; }
+            var catMap = { individual: '个人', department: '部门', group: '团体' };
+            listEl.innerHTML = list.map(function(item) {
+                return '<div class="history-item" onclick="loadHistoryItem(' + item.id + ')"><div class="h-cat">' + (catMap[item.category] || item.category) + '</div><div class="h-summary">' + (item.input_summary || '无摘要') + '</div><div class="h-time">' + item.created_at + '</div></div>';
+            }).join('');
+        } catch (e) { listEl.innerHTML = '<p class="text-center text-red-400 py-8">网络错误</p>'; }
+    }
+
+    async function loadHistoryItem(id) {
+        try {
+            var response = await fetch(API_BASE + '/api/history/' + id, { headers: { 'Authorization': 'Bearer ' + authToken } });
+            if (!response.ok) return;
+            var item = await response.json();
+            var reportContent = document.getElementById('reportContent');
+            var placeholder = document.getElementById('placeholder');
+            var panel = document.getElementById('historyPanel');
+            panel.classList.add('hidden');
+            placeholder.classList.add('hidden');
+            reportContent.classList.remove('hidden');
+            reportContent.innerHTML = parseMarkdown(item.report_text);
+            document.getElementById('reportArea').scrollTop = 0;
+            conversationHistory = [];
+            document.getElementById('followupSection').classList.add('hidden');
+        } catch (e) { showToast('加载失败', 'error'); }
+    }
+
+    async function upgradePlan(plan) {
+        if (!authToken) { showLoginModal(); return; }
+        try {
+            var response = await fetch(API_BASE + '/api/upgrade', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + authToken },
+                body: JSON.stringify({ plan: plan })
+            });
+            var data = await response.json();
+            if (!response.ok) { showToast(data.error || '升级失败', 'error'); return; }
+            showToast(data.message, 'success');
+            hideUpgradeModal();
+            refreshUserInfo();
+        } catch (e) { showToast('网络错误', 'error'); }
+    }
+    </script>
+</body>
+</html>
